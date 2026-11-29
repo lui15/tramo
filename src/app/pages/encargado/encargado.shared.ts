@@ -1,3 +1,5 @@
+import { isOpen } from "../../services/job-flow.service";
+
 // Utilidades comunes del panel del encargado.
 
 export const MONTH_NAMES = [
@@ -26,12 +28,11 @@ export const MODE_EXPLAIN: Record<string, string> = {
 };
 
 /** Grupo de estado que ve el encargado. */
-// Ya no existe "pendiente": todo trabajo nace confirmado.
+// Confirmados = abiertos. Terminados = en revisión, finalizados y cancelados.
 export type JobGroup = "confirmados" | "terminados";
 
 export function groupOf(status: string): JobGroup {
-  if (status === "pendiente" || status === "confirmado" || status === "en_curso") return "confirmados";
-  return "terminados"; // pendiente_revision y finalizado
+  return isOpen(status) ? "confirmados" : "terminados";
 }
 
 export const GROUP_LABEL: Record<JobGroup, string> = {

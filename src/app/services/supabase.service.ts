@@ -169,7 +169,7 @@ export interface PayrollSummary {
 // =========================================================
 // CIERRE DE TRABAJOS EN DOS PASOS
 // =========================================================
-export type JobStatus = "pendiente" | "confirmado" | "en_curso" | "pendiente_revision" | "finalizado";
+export type JobStatus = "pendiente" | "confirmado" | "en_curso" | "pendiente_revision" | "finalizado" | "cancelado";
 
 export const JOB_STATUS_LABELS: Record<string, string> = {
   pendiente: "Pendiente",
@@ -177,6 +177,7 @@ export const JOB_STATUS_LABELS: Record<string, string> = {
   en_curso: "En curso",
   pendiente_revision: "En revisión",
   finalizado: "Finalizado",
+  cancelado: "Cancelado",
 };
 
 export interface CloseParticipantInput {
@@ -336,6 +337,7 @@ export interface EncargadoJob {
   dropoff_point: string | null;
   work_point: string | null;
   details: string | null;
+  cancel_reason?: string | null;
 }
 
 export interface MyMoneyJob {

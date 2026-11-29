@@ -41,6 +41,8 @@ import {
   hourglassOutline,
   alertCircleOutline,
   checkmarkDoneOutline,
+  closeCircleOutline,
+  refreshOutline,
   cameraOutline as tramoCameraOutline,
   closeOutline as tramoCloseOutline,
 } from "ionicons/icons";
@@ -54,7 +56,16 @@ import { JobCloseFormComponent } from "../../../components/job-close-form.compon
 import { JobPhotosComponent } from "../../../components/job-photos.component";
 import { JobReviewComponent } from "../../../components/job-review.component";
 import { ContractJobsComponent } from "../../../components/contract-jobs.component";
-import { JOB_STATUS_LABELS } from "../../../services/supabase.service";
+import { JobHistoryComponent } from "../../../components/job-history.component";
+import {
+  FlowActor,
+  JobAction,
+  JobFlowService,
+  availableActions,
+  isOpen,
+  statusLabel as flowStatusLabel,
+  toFlowError,
+} from "../../../services/job-flow.service";
 
 @Component({
   selector: "app-admin-trabajos",
@@ -64,6 +75,7 @@ import { JOB_STATUS_LABELS } from "../../../services/supabase.service";
     JobCloseFormComponent,
     JobPhotosComponent,
     JobReviewComponent,
+    JobHistoryComponent,
     ContractJobsComponent,
     TabbarComponent,
     CommonModule,
@@ -149,7 +161,7 @@ import { JOB_STATUS_LABELS } from "../../../services/supabase.service";
         </section>
 
         <!-- CONFIRMADOS / TERMINADOS / EN REVISIÓN -->
-        <section class="review-switch three">
+        <section class="review-switch four">
           <button type="button" [class.on]="listTab === 'confirmados'" (click)="listTab = 'confirmados'">
             Confirmados <span class="tab-count">{{ monthOpenCount }}</span>
           </button>
@@ -160,6 +172,9 @@ import { JOB_STATUS_LABELS } from "../../../services/supabase.service";
             <ion-icon name="hourglass-outline"></ion-icon>
             Revisión
             <span class="review-count" *ngIf="reviewCount">{{ reviewCount }}</span>
+          </button>
+          <button type="button" [class.on]="listTab === 'cancelados'" (click)="listTab = 'cancelados'">
+            Cancelados <span class="tab-count">{{ monthCancelled }}</span>
           </button>
         </section>
 
@@ -713,6 +728,40 @@ import { JOB_STATUS_LABELS } from "../../../services/supabase.service";
               </div>
             </ng-container>
 
+            <!-- ==================================================
+                 CANCELADO / CANCELAR / REACTIVAR
+            =================================================== -->
+            <div class="jf-banner danger" *ngIf="selectedJob.status === 'cancelado'">
+              <ion-icon name="close-circle-outline"></ion-icon>
+              <div><strong>Trabajo cancelado:</strong> {{ selectedJob.cancel_reason || "sin motivo" }}</div>
+            </div>
+
+            <div class="flow-actions" *ngIf="!closingMode">
+              <ion-button
+                *ngIf="can(selectedJob, 'cancelar')"
+                expand="block"
+                fill="outline"
+                color="danger"
+                [disabled]="flowBusy"
+                (click)="cancelJob(selectedJob)"
+              >
+                <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+                Cancelar trabajo
+              </ion-button>
+              <ion-button
+                *ngIf="can(selectedJob, 'reactivar')"
+                expand="block"
+                class="primary-btn"
+                [disabled]="flowBusy"
+                (click)="reactivateJob(selectedJob)"
+              >
+                <ion-icon slot="start" name="refresh-outline"></ion-icon>
+                Reactivar trabajo
+              </ion-button>
+            </div>
+
+            <app-job-history [jobId]="selectedJob.id" [version]="historyVersion"></app-job-history>
+
             <!-- =========================
                  ELIMINAR DESDE DETALLE
             ========================== -->
@@ -765,6 +814,15 @@ import { JOB_STATUS_LABELS } from "../../../services/supabase.service";
       }
       .review-switch.three {
         grid-template-columns: 1fr 1fr 1fr;
+      }
+      .review-switch.four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .review-switch.four button {
+        min-height: 44px;
+        padding-left: 4px;
+        padding-right: 4px;
+        font-size: 13px;
       }
       .tab-count {
         margin-left: 4px;
@@ -1301,6 +1359,17 @@ import { JOB_STATUS_LABELS } from "../../../services/supabase.service";
         color: var(--finance-green);
       }
 
+      .status-badge.cancelado {
+        background: rgba(229, 72, 77, 0.12);
+        color: #d93036;
+      }
+
+      .flow-actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
       /* =========================
          EMPTY
       ========================== */
@@ -1773,7 +1842,7 @@ export class AdminTrabajosPage implements OnInit {
 
   /** Filtro "Pendientes de revisión" (de cualquier mes). */
   /** Pestaña de "Mis trabajos". */
-  listTab: "confirmados" | "terminados" | "revision" = "confirmados";
+  listTab: "confirmados" | "terminados" | "revision" | "cancelados" = "confirmados";
   get reviewOnly(): boolean {
     return this.listTab === "revision";
   }
@@ -1803,6 +1872,7 @@ export class AdminTrabajosPage implements OnInit {
   get visibleJobs(): any[] {
     if (this.listTab === "revision") return this.reviewJobs;
     if (this.listTab === "terminados") return this.monthJobs.filter((j) => j.status === "finalizado");
+    if (this.listTab === "cancelados") return this.monthJobs.filter((j) => j.status === "cancelado");
     return this.monthJobs.filter((j) => this.isOpenStatus(j.status));
   }
 
@@ -1815,7 +1885,65 @@ export class AdminTrabajosPage implements OnInit {
   closingMode = false;
 
   isOpenStatus(status: string) {
-    return status === "pendiente" || status === "confirmado" || status === "en_curso";
+    return isOpen(status);
+  }
+
+  get monthCancelled(): number {
+    return this.monthJobs.filter((j) => j.status === "cancelado").length;
+  }
+
+  // =========================================================
+  // MÁQUINA DE ESTADOS (reglas en JobFlowService)
+  // =========================================================
+  me: FlowActor | null = null;
+  flowBusy = false;
+  historyVersion = 0;
+
+  can(job: any, action: JobAction): boolean {
+    return !!job && availableActions(job, this.me).includes(action);
+  }
+
+  async cancelJob(job: any) {
+    const alert = await this.alertCtrl.create({
+      header: "Cancelar trabajo",
+      message: "El encargado recibirá un aviso con el motivo. Podrás reactivarlo más tarde.",
+      inputs: [{ name: "reason", type: "textarea", placeholder: "Motivo (obligatorio)" }],
+      buttons: [
+        { text: "Volver", role: "cancel" },
+        {
+          text: "Cancelar trabajo",
+          role: "destructive",
+          handler: (v: { reason?: string }) => {
+            const reason = (v?.reason ?? "").trim();
+            if (reason.length < 3) return false; // el aviso sigue abierto
+            void this.runFlow(() => this.flow.cancel(job, this.me, reason));
+            return true;
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  async reactivateJob(job: any) {
+    await this.runFlow(() => this.flow.reactivate(job, this.me));
+  }
+
+  /** Ejecuta un paso; si falla, el trabajo ya está restaurado y se avisa. */
+  private async runFlow(step: () => Promise<void>) {
+    this.flowBusy = true;
+    try {
+      await step();
+      this.historyVersion++;
+      this.closingMode = false;
+      await this.load();
+    } catch (err) {
+      const e = toFlowError(err);
+      await this.showError("No se pudo cambiar el estado", e);
+      if (e.kind === "conflict") await this.load();
+    } finally {
+      this.flowBusy = false;
+    }
   }
 
   async afterFlow() {
@@ -1874,6 +2002,7 @@ export class AdminTrabajosPage implements OnInit {
   };
 
   constructor(
+    private flow: JobFlowService,
     private supabase: SupabaseService,
     private alertCtrl: AlertController,
     private actionSheetCtrl: ActionSheetController,
@@ -1896,6 +2025,8 @@ export class AdminTrabajosPage implements OnInit {
       hourglassOutline,
       alertCircleOutline,
       checkmarkDoneOutline,
+      closeCircleOutline,
+      refreshOutline,
     });
   }
 
@@ -1904,6 +2035,13 @@ export class AdminTrabajosPage implements OnInit {
   ========================== */
 
   async ngOnInit() {
+    try {
+      const p = await this.supabase.getMyProfile();
+      this.me = p ? { id: p.id, role: p.role } : null;
+    } catch {
+      this.me = null;
+    }
+
     await this.load();
 
     try {
@@ -1952,7 +2090,7 @@ export class AdminTrabajosPage implements OnInit {
   ========================== */
 
   statusLabel(status: string) {
-    return JOB_STATUS_LABELS[status] ?? status;
+    return flowStatusLabel(status);
   }
 
   /* =========================

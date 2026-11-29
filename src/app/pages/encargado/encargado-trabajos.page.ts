@@ -35,7 +35,9 @@ import { PageHeaderComponent } from "../../components/page-header.component";
 import { TabbarComponent } from "../../components/tabbar.component";
 import { JobCloseFormComponent } from "../../components/job-close-form.component";
 import { JobPhotosComponent } from "../../components/job-photos.component";
-import { EncargadoJob, JOB_STATUS_LABELS, SupabaseService } from "../../services/supabase.service";
+import { JobHistoryComponent } from "../../components/job-history.component";
+import { EncargadoJob, SupabaseService } from "../../services/supabase.service";
+import { availableActions, statusLabel as flowStatusLabel } from "../../services/job-flow.service";
 import {
   GROUP_LABEL,
   JobGroup,
@@ -70,6 +72,7 @@ import {
     TabbarComponent,
     JobCloseFormComponent,
     JobPhotosComponent,
+    JobHistoryComponent,
   ],
   template: `
     <app-page-header title="Trabajos" subtitle="Mis trabajos"></app-page-header>
@@ -234,12 +237,17 @@ import {
               <ion-icon name="flag-outline"></ion-icon>
               {{ selected.return_reason ? "Corregir y reenviar" : "Trabajo terminado" }}
             </button>
-            <p class="jf-hint" *ngIf="selected.status === 'pendiente'">
-              Este trabajo aún está pendiente de confirmar. Se podrá terminar cuando esté confirmado.
-            </p>
+            <div class="jf-banner danger" *ngIf="selected.status === 'cancelado'">
+              <ion-icon name="alert-circle-outline"></ion-icon>
+              <div><strong>Trabajo cancelado:</strong> {{ selected.cancel_reason || "sin motivo" }}</div>
+            </div>
             <p class="jf-hint" *ngIf="blockedByOther(selected)">
               Este trabajo lo lleva {{ selected.encargado_name }}. Solo él puede terminarlo.
             </p>
+          </div>
+
+          <div style="padding: 0 16px 24px" *ngIf="selected && !closing && selected.is_mine">
+            <app-job-history [jobId]="selected.id"></app-job-history>
           </div>
 
           <div style="padding: 0 16px" *ngIf="selected && closing">
@@ -369,6 +377,10 @@ import {
       .e-status[data-s="finalizado"] {
         background: var(--t-success-soft);
         color: var(--t-success);
+      }
+      .e-status[data-s="cancelado"] {
+        background: var(--t-danger-soft);
+        color: var(--t-danger);
       }
       .e-mine {
         font-size: 10px;
@@ -515,7 +527,7 @@ export class EncargadoTrabajosPage implements OnInit, OnDestroy {
   }
 
   statusLabel(s: string) {
-    return JOB_STATUS_LABELS[s] ?? s;
+    return flowStatusLabel(s);
   }
 
   async shift(delta: number) {
@@ -546,10 +558,7 @@ export class EncargadoTrabajosPage implements OnInit, OnDestroy {
   }
 
   canClose(j: EncargadoJob) {
-    return (
-      (j.status === "confirmado" || j.status === "en_curso") &&
-      j.encargado_id === this.myId
-    );
+    return availableActions(j, this.myId ? { id: this.myId, role: "encargado" } : null).includes("cerrar");
   }
 
   blockedByOther(j: EncargadoJob) {
