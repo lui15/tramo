@@ -12,3 +12,6 @@ android/app/google-services.json
 
 # Firebase iOS (lo crea la compilación en la nube)
 ios/App/App/GoogleService-Info.plist
+
+# APK generadas para instalar a mano
+apk/
