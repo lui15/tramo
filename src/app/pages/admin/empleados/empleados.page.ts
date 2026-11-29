@@ -136,100 +136,61 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
     TabbarComponent,
   ],
   template: `
-    <app-page-header title="Colaboradores" subtitle="Equipo">
+    <app-page-header title="Equipo" subtitle="Colaboradores">
       <ion-button class="ph-refresh" fill="clear" (click)="load()" [disabled]="loading" aria-label="Recargar">
         <ion-icon name="refresh-outline"></ion-icon>
       </ion-button>
     </app-page-header>
 
-    <ion-content [fullscreen]="true">
-      <div class="page-wrap">
-        <!-- ==================================================
-             NUEVO COLABORADOR
-        =================================================== -->
-        <ion-button
-          expand="block"
-          class="primary-btn new-btn"
-          (click)="openCreate()"
-        >
-          <ion-icon slot="start" name="add-outline"></ion-icon>
-          NUEVO COLABORADOR
-        </ion-button>
-
-        <!-- ==================================================
-             RESUMEN
-        =================================================== -->
-        <section class="summary-grid">
-          <div class="summary-card">
-            <div class="summary-icon blue">
-              <ion-icon name="people-outline"></ion-icon>
-            </div>
-            <div class="summary-content">
-              <span class="summary-label"> ACTIVOS </span>
-              <strong>{{ countBy("activos") }}</strong>
-            </div>
+    <ion-content>
+      <div class="t-page eq">
+        <!-- RESUMEN -->
+        <section class="eq-stats">
+          <div class="t-kpi k-blue">
+            <div class="t-kpi-icon"><ion-icon name="people-outline"></ion-icon></div>
+            <span class="t-kpi-label">Activos</span>
+            <span class="t-kpi-value">{{ countBy("activos") }}</span>
           </div>
-
-          <div class="summary-card">
-            <div class="summary-icon orange">
-              <ion-icon name="pause-circle-outline"></ion-icon>
-            </div>
-            <div class="summary-content">
-              <span class="summary-label"> SUSPENDIDOS </span>
-              <strong>{{ countBy("suspendidos") }}</strong>
-            </div>
+          <div class="t-kpi k-green">
+            <div class="t-kpi-icon"><ion-icon name="briefcase-outline"></ion-icon></div>
+            <span class="t-kpi-label">Encargados</span>
+            <span class="t-kpi-value">{{ countRole("encargado") }}</span>
           </div>
-
-          <div class="summary-card">
-            <div class="summary-icon green">
-              <ion-icon name="briefcase-outline"></ion-icon>
-            </div>
-            <div class="summary-content">
-              <span class="summary-label"> ENCARGADOS </span>
-              <strong>{{ countRole("encargado") }}</strong>
-            </div>
+          <div class="t-kpi k-orange">
+            <div class="t-kpi-icon"><ion-icon name="pause-circle-outline"></ion-icon></div>
+            <span class="t-kpi-label">Suspendidos</span>
+            <span class="t-kpi-value">{{ countBy("suspendidos") }}</span>
           </div>
-
-          <div class="summary-card">
-            <div class="summary-icon purple">
-              <ion-icon name="wallet-outline"></ion-icon>
-            </div>
-            <div class="summary-content">
-              <span class="summary-label"> PENDIENTE </span>
-              <strong> {{ totalPending | number: "1.2-2" }} € </strong>
-            </div>
+          <div class="t-kpi k-purple">
+            <div class="t-kpi-icon"><ion-icon name="wallet-outline"></ion-icon></div>
+            <span class="t-kpi-label">Pendiente</span>
+            <span class="t-kpi-value">{{ totalPending | number: "1.0-0" }} €</span>
           </div>
         </section>
 
-        <!-- ==================================================
-             BUSCADOR Y FILTROS
-        =================================================== -->
-        <section class="search-section">
-          <ion-item class="form-item search-item" lines="none">
-            <ion-icon slot="start" name="search-outline"></ion-icon>
-            <ion-label position="stacked"> Buscar colaborador </ion-label>
-            <ion-input
-              [(ngModel)]="searchTerm"
-              (ionInput)="applyFilters()"
-              placeholder="Nombre, usuario o cargo..."
-              type="text"
-              clearInput="true"
-            ></ion-input>
-          </ion-item>
+        <!-- BUSCADOR -->
+        <label class="eq-search">
+          <ion-icon name="search-outline"></ion-icon>
+          <input
+            type="search"
+            [(ngModel)]="searchTerm"
+            (input)="applyFilters()"
+            placeholder="Buscar por nombre, usuario o cargo"
+            aria-label="Buscar colaborador"
+          />
+        </label>
 
-          <div class="chip-row">
-            <button
-              type="button"
-              class="chip"
-              *ngFor="let f of filters"
-              [class.chip-active]="listFilter === f.value"
-              (click)="setFilter(f.value)"
-            >
-              {{ f.label }}
-              <span>{{ countBy(f.value) }}</span>
-            </button>
-          </div>
-        </section>
+        <!-- FILTROS -->
+        <nav class="t-seg eq-tabs">
+          <button
+            type="button"
+            *ngFor="let f of filters"
+            [class.on]="listFilter === f.value"
+            (click)="setFilter(f.value)"
+          >
+            {{ f.label }} <span class="t-seg-count">{{ countBy(f.value) }}</span>
+          </button>
+        </nav>
 
         <!-- ERROR -->
         <div class="error-box" *ngIf="errorMessage && !showModal && !showCreate">
@@ -342,6 +303,11 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
         </ng-container>
       </div>
     </ion-content>
+
+    <button type="button" class="t-fab" *ngIf="!showCreate && !showModal" (click)="openCreate()" aria-label="Nuevo colaborador">
+      <ion-icon name="add-outline"></ion-icon>
+      <span>Colaborador</span>
+    </button>
 
     <app-tabbar></app-tabbar>
 
@@ -838,6 +804,70 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
   `,
   styles: [
     `
+
+      /* ===== Rediseño v2 ===== */
+      .eq {
+        padding-bottom: 120px;
+      }
+      .eq-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 4px 0 14px;
+      }
+      @media (min-width: 900px) {
+        .eq-stats {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      .eq-stats .t-kpi {
+        min-height: 0;
+        padding: 14px;
+        gap: 8px;
+      }
+      .eq-stats .t-kpi-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        font-size: 18px;
+      }
+      .eq-stats .t-kpi-value {
+        font-size: 24px;
+      }
+      .eq-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 50px;
+        padding: 0 16px;
+        margin-bottom: 12px;
+        border-radius: 999px;
+        background: var(--t-surface);
+        box-shadow: var(--t-shadow);
+        color: var(--t-muted);
+      }
+      .eq-search ion-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .eq-search input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--t-text);
+        font: inherit;
+        font-size: 15px;
+      }
+      .eq-tabs {
+        margin-bottom: 14px;
+      }
+      .eq .ledger {
+        border-radius: var(--t-radius-lg);
+        box-shadow: var(--t-shadow);
+        border-color: transparent;
+      }
       /* ======================================================
      BASE
     ======================================================= */

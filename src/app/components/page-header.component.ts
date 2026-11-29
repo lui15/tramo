@@ -45,7 +45,8 @@ import { NotificationBellComponent } from "./notification-bell.component";
   template: `
     <ion-header class="ph-header ion-no-border">
       <ion-toolbar class="ph-toolbar">
-        <div class="ph-row">
+        <div class="ph-wrap">
+        <div class="ph-row" [class.ph-plain]="!greeting">
           <ion-button
             *ngIf="back"
             class="ph-icon-btn"
@@ -74,8 +75,7 @@ import { NotificationBellComponent } from "./notification-bell.component";
               </span>
             </ng-container>
             <ng-template #plainTitle>
-              <span class="ph-eyebrow" *ngIf="subtitle">{{ subtitle }}</span>
-              <h1>{{ title }}</h1>
+              <span class="ph-eyebrow">{{ subtitle || "Tramo" }}</span>
             </ng-template>
           </div>
 
@@ -98,6 +98,8 @@ import { NotificationBellComponent } from "./notification-bell.component";
               <ion-icon name="settings-outline"></ion-icon>
             </button>
           </div>
+        </div>
+        <h1 class="ph-big" *ngIf="!greeting">{{ title }}</h1>
         </div>
       </ion-toolbar>
     </ion-header>
@@ -122,6 +124,34 @@ import { NotificationBellComponent } from "./notification-bell.component";
         gap: 10px;
         max-width: 1100px;
         margin: 0 auto;
+      }
+      /* Pantallas normales: arriba la miga y los botones, debajo el título grande */
+      .ph-plain .ph-eyebrow {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+      .ph-wrap {
+        width: 100%;
+      }
+      .ph-big {
+        max-width: 1100px;
+        margin: 6px auto 2px;
+        font-size: 32px;
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -1px;
+        white-space: normal;
+        overflow: visible;
+      }
+      .ph-actions {
+        gap: 6px;
+      }
+      .ph-actions ::ng-deep > ion-button,
+      .ph-actions ::ng-deep > button:not(.ph-theme):not(.ph-gear) {
+        --border-radius: 999px;
+        border-radius: 999px;
       }
       .ph-logo {
         width: 40px;

@@ -21,6 +21,7 @@ import {
   IonItemOptions,
   IonItemOption,
   IonButton,
+  IonButtons,
   AlertController,
   ActionSheetController,
 } from "@ionic/angular/standalone";
@@ -97,6 +98,7 @@ import {
     IonItemOptions,
     IonItemOption,
     IonButton,
+    IonButtons,
   ],
   template: `
     <!-- =========================
@@ -107,34 +109,16 @@ import {
     <!-- =========================
          CONTENIDO PRINCIPAL
     ========================== -->
-    <ion-content class="trab-content">
-      <div class="trab-wrap" *ngIf="!loading; else loadingState">
-        <!-- =========================
-             BOTÓN CREAR TRABAJO
-        ========================== -->
-        <section class="cta-card" (click)="openCreate()">
-          <div class="cta-icon-wrapper">
-            <div class="cta-icon-circle">
-              <ion-icon name="add-outline"></ion-icon>
-            </div>
-          </div>
-
-          <span class="cta-label"> Crear trabajo </span>
-
-          <span class="cta-sub"> Añade un nuevo trabajo al registro </span>
-        </section>
-
+    <ion-content>
+      <div class="t-page tj" *ngIf="!loading; else loadingState">
         <!-- MIS TRABAJOS / COMO CONTRATISTA (solo administrador) -->
-        <section class="view-switch" *ngIf="isAdmin">
-          <button type="button" [class.on]="view === 'mine'" (click)="view = 'mine'">🏠 Mis trabajos</button>
-          <button type="button" [class.on]="view === 'contract'" (click)="view = 'contract'">🤝 Como contratista</button>
-        </section>
+        <nav class="t-seg tj-view" *ngIf="isAdmin">
+          <button type="button" [class.on]="view === 'mine'" (click)="view = 'mine'">Mis trabajos</button>
+          <button type="button" [class.on]="view === 'contract'" (click)="view = 'contract'">Como contratista</button>
+        </nav>
 
-        <!-- =========================
-             LISTA DE TRABAJOS
-        ========================== -->
-        <!-- SELECTOR DE MES -->
-        <section class="t-month">
+        <!-- MES -->
+        <nav class="t-month tj-month">
           <button type="button" class="t-month-arrow" (click)="shiftMonth(-1)" aria-label="Mes anterior">
             <ion-icon name="chevron-back-outline"></ion-icon>
           </button>
@@ -145,7 +129,7 @@ import {
           <button type="button" class="t-month-arrow" (click)="shiftMonth(1)" aria-label="Mes siguiente">
             <ion-icon name="chevron-forward-outline"></ion-icon>
           </button>
-        </section>
+        </nav>
 
         <app-contract-jobs
           *ngIf="view === 'contract'"
@@ -154,146 +138,107 @@ import {
         ></app-contract-jobs>
 
         <ng-container *ngIf="view === 'mine'">
-        <section class="t-month-summary">
-          <div><span>Trabajos</span><strong>{{ monthJobs.length }}</strong></div>
-          <div><span>Finalizados</span><strong>{{ monthFinished }}</strong></div>
-          <div><span>Facturado</span><strong>{{ monthIncome | number: "1.0-2" }} €</strong></div>
-        </section>
-
-        <!-- CONFIRMADOS / TERMINADOS / EN REVISIÓN -->
-        <section class="review-switch four">
-          <button type="button" [class.on]="listTab === 'confirmados'" (click)="listTab = 'confirmados'">
-            Confirmados <span class="tab-count">{{ monthOpenCount }}</span>
-          </button>
-          <button type="button" [class.on]="listTab === 'terminados'" (click)="listTab = 'terminados'">
-            Terminados <span class="tab-count">{{ monthFinished }}</span>
-          </button>
-          <button type="button" [class.on]="listTab === 'revision'" (click)="listTab = 'revision'">
-            <ion-icon name="hourglass-outline"></ion-icon>
-            Revisión
-            <span class="review-count" *ngIf="reviewCount">{{ reviewCount }}</span>
-          </button>
-          <button type="button" [class.on]="listTab === 'cancelados'" (click)="listTab = 'cancelados'">
-            Cancelados <span class="tab-count">{{ monthCancelled }}</span>
-          </button>
-        </section>
-
-        <button type="button" class="review-alert" *ngIf="reviewCount && !reviewOnly" (click)="reviewOnly = true">
-          <ion-icon name="alert-circle-outline"></ion-icon>
-          <span>
-            <strong>{{ reviewCount }} {{ reviewCount === 1 ? "trabajo espera" : "trabajos esperan" }} tu revisión</strong>
-            Revisa las horas y aprueba para que cobren.
-          </span>
-          <ion-icon name="chevron-forward-outline"></ion-icon>
-        </button>
-
-        <section class="recent-section">
-          <div class="section-header">
-            <div class="section-title-wrapper">
-              <div class="section-icon">
-                <ion-icon name="document-text-outline"></ion-icon>
-              </div>
-
-              <h3 *ngIf="!reviewOnly">
-                {{ listTab === "terminados" ? "TERMINADOS" : "CONFIRMADOS" }} DE {{ monthNames[selectedMonth] | uppercase }}
-              </h3>
-              <h3 *ngIf="reviewOnly">PENDIENTES DE REVISIÓN</h3>
+          <!-- RESUMEN DEL MES -->
+          <section class="tj-stats">
+            <div class="t-kpi k-blue">
+              <span class="t-kpi-label">Trabajos</span>
+              <span class="t-kpi-value">{{ monthJobs.length }}</span>
             </div>
-          </div>
+            <div class="t-kpi k-green">
+              <span class="t-kpi-label">Finalizados</span>
+              <span class="t-kpi-value">{{ monthFinished }}</span>
+            </div>
+            <div class="t-kpi tj-income">
+              <span class="t-kpi-label">Facturado</span>
+              <span class="t-kpi-value">{{ monthIncome | number: "1.0-0" }} €</span>
+            </div>
+          </section>
 
-          <div class="ledger" *ngIf="visibleJobs.length; else emptyState">
+          <button type="button" class="jf-alert tj-alert" *ngIf="reviewCount && !reviewOnly" (click)="reviewOnly = true; listTab = 'revision'">
+            <ion-icon name="hourglass-outline"></ion-icon>
+            <span>
+              <strong>{{ reviewCount }} {{ reviewCount === 1 ? "trabajo espera" : "trabajos esperan" }} tu revisión</strong>
+              Revisa las horas y aprueba para que cobren.
+            </span>
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </button>
+
+          <!-- PESTAÑAS -->
+          <nav class="t-seg tj-tabs">
+            <button type="button" [class.on]="listTab === 'confirmados'" (click)="listTab = 'confirmados'">
+              Confirmados <span class="t-seg-count">{{ monthOpenCount }}</span>
+            </button>
+            <button type="button" [class.on]="listTab === 'revision'" (click)="listTab = 'revision'">
+              Revisión <span class="t-seg-count">{{ reviewCount }}</span>
+            </button>
+            <button type="button" [class.on]="listTab === 'terminados'" (click)="listTab = 'terminados'">
+              Terminados <span class="t-seg-count">{{ monthFinished }}</span>
+            </button>
+            <button type="button" [class.on]="listTab === 'cancelados'" (click)="listTab = 'cancelados'">
+              Cancelados <span class="t-seg-count">{{ monthCancelled }}</span>
+            </button>
+          </nav>
+
+          <!-- LISTA -->
+          <section class="t-list tj-list" *ngIf="visibleJobs.length; else emptyState">
             <ion-item-sliding *ngFor="let job of visibleJobs">
-              <div class="ledger-row" (click)="openDetail(job)">
-                <div class="job-type-icon" [ngClass]="job.job_type">
-                  <ion-icon [name]="jobIcon(job.job_type)"></ion-icon>
+              <button type="button" class="t-row tj-row" (click)="openDetail(job)">
+                <div class="t-date" [ngClass]="job.status === 'cancelado' ? 'tj-date-off' : ''">
+                  <strong>{{ dayNum(job.job_date) }}</strong>
+                  <span>{{ monthShort(job.job_date) }}</span>
                 </div>
-
-                <div class="ledger-main">
-                  <span class="ledger-type">
-                    {{ job.job_type | titlecase }}
-                    —
-                    {{ job.client_name }}
-                  </span>
-
-                  <span class="ledger-date">
-                    {{ job.job_date }}
-                    ·
-                    {{ job.start_time }}
-
-                    <ng-container
-                      *ngIf="
-                        job.duration_value !== null &&
-                        job.duration_value !== undefined &&
-                        job.duration_value !== ''
-                      "
-                    >
-                      · Duración:
-                      {{
-                        formatDuration(job.duration_value, job.duration_unit)
-                      }}
-                    </ng-container>
+                <div class="t-row-main">
+                  <strong>{{ job.job_type | titlecase }} · {{ job.client_name }}</strong>
+                  <span>
+                    {{ weekday(job.job_date) }}{{ job.start_time ? " · " + (job.start_time | slice: 0 : 5) : "" }}
+                    · {{ place(job) }}
                   </span>
                 </div>
-
-                <div class="ledger-right">
-                  <span class="status-badge" [ngClass]="job.status">
-                    {{ statusLabel(job.status) }}
+                <div class="tj-end">
+                  <span class="t-badge" [ngClass]="statusTone(job.status)">{{ statusLabel(job.status) }}</span>
+                  <span class="tj-price" *ngIf="job.total_cost != null || job.price_amount != null">
+                    {{ (job.total_cost ?? job.price_amount) | number: "1.0-0" }} €
                   </span>
-
-                  <ion-icon
-                    class="ledger-arrow"
-                    name="chevron-forward-outline"
-                  ></ion-icon>
                 </div>
-              </div>
+              </button>
 
-              <!-- =========================
-                   OPCIÓN ELIMINAR
-              ========================== -->
               <ion-item-options side="end">
                 <ion-item-option color="danger" (click)="remove(job)">
                   <ion-icon name="trash-outline"></ion-icon>
                 </ion-item-option>
               </ion-item-options>
             </ion-item-sliding>
-          </div>
+          </section>
 
-          <!-- =========================
-               ESTADO VACÍO
-          ========================== -->
           <ng-template #emptyState>
-            <div class="empty-state">
-              <div class="empty-icon-wrapper">
-                <div class="empty-icon">
-                  <ion-icon name="document-text-outline"></ion-icon>
-                </div>
+            <section class="t-list">
+              <div class="t-empty">
+                <ion-icon name="document-text-outline"></ion-icon>
+                <ng-container *ngIf="listTab !== 'revision'">
+                  No hay trabajos aquí en {{ monthNames[selectedMonth] }}.
+                </ng-container>
+                <ng-container *ngIf="listTab === 'revision'">
+                  Todo revisado. Cuando un encargado termine un trabajo aparecerá aquí.
+                </ng-container>
               </div>
-
-              <ng-container *ngIf="!reviewOnly">
-                <h4>No hay trabajos en {{ monthNames[selectedMonth] }} {{ selectedYear }}.</h4>
-                <p>Cambia de mes con las flechas o toca "Crear trabajo".</p>
-              </ng-container>
-              <ng-container *ngIf="reviewOnly">
-                <h4>Todo revisado.</h4>
-                <p>Cuando un encargado termine un trabajo aparecerá aquí.</p>
-              </ng-container>
-            </div>
+            </section>
           </ng-template>
-        </section>
         </ng-container>
       </div>
 
-      <!-- =========================
-           LOADING
-      ========================== -->
       <ng-template #loadingState>
-        <div class="loading-state">
-          <div class="loading-spinner"></div>
-
-          <span> Cargando trabajos... </span>
+        <div class="t-page">
+          <div class="t-skeleton" style="height: 56px; margin-bottom: 12px"></div>
+          <div class="t-skeleton" style="height: 110px; margin-bottom: 12px"></div>
+          <div class="t-skeleton" style="height: 260px"></div>
         </div>
       </ng-template>
     </ion-content>
+
+    <button type="button" class="t-fab" *ngIf="!loading && !showCreateModal && !showDetailModal" (click)="openCreate()" aria-label="Crear trabajo">
+      <ion-icon name="add-outline"></ion-icon>
+      <span>Trabajo</span>
+    </button>
 
     <!-- ==================================================
          MODAL CREAR TRABAJO
@@ -549,15 +494,18 @@ import {
         <ion-header class="trab-header">
           <ion-toolbar>
             <ion-title>
-              {{ selectedJob?.job_type | titlecase }}
+              {{ selectedJob?.job_type | titlecase }} · {{ selectedJob?.client_name }}
             </ion-title>
+            <ion-buttons slot="end">
+              <ion-button class="tj-close" (click)="showDetailModal = false">Cerrar</ion-button>
+            </ion-buttons>
           </ion-toolbar>
         </ion-header>
 
         <ion-content class="trab-content" *ngIf="selectedJob">
           <div class="form-wrap">
-            <!-- RESUMEN -->
-            <div class="detail-summary">
+            <!-- RESUMEN (solo cuando no se está editando) -->
+            <div class="detail-summary" *ngIf="closingMode || !isOpenStatus(selectedJob.status)">
               <p>
                 <b>Cliente:</b>
                 {{ selectedJob.client_name }}
@@ -567,9 +515,8 @@ import {
 
               <p>
                 <b>Fecha:</b>
-                {{ selectedJob.job_date }}
-                ·
-                {{ selectedJob.start_time }}
+                {{ weekday(selectedJob.job_date) }} {{ dayNum(selectedJob.job_date) }} {{ monthShort(selectedJob.job_date) }}
+                <ng-container *ngIf="selectedJob.start_time">· {{ selectedJob.start_time | slice: 0 : 5 }}</ng-container>
               </p>
 
               <ng-container *ngIf="selectedJob.job_type === 'mudanza'; else workPointTpl">
@@ -787,6 +734,77 @@ import {
 
   styles: [
     `
+
+      /* ===== Rediseño v2 ===== */
+      .tj {
+        padding-bottom: 120px;
+      }
+      .tj-view {
+        max-width: 420px;
+        margin: 4px auto 12px;
+      }
+      .tj-month {
+        max-width: 420px;
+        margin: 0 auto 14px;
+      }
+      .tj-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .tj-stats .t-kpi {
+        min-height: 0;
+        padding: 14px;
+        gap: 6px;
+      }
+      .tj-stats .t-kpi-label {
+        font-size: 11px;
+      }
+      .tj-stats .t-kpi-value {
+        font-size: 22px;
+      }
+      .tj-alert {
+        width: 100%;
+        margin: 0 0 14px;
+        border: 0;
+        text-align: left;
+        font: inherit;
+      }
+      .tj-tabs {
+        margin-bottom: 14px;
+      }
+      .tj-list ion-item-sliding {
+        display: block;
+        border-bottom: 1px solid var(--t-border);
+      }
+      .tj-list ion-item-sliding:last-child {
+        border-bottom: 0;
+      }
+      .tj-row {
+        border-bottom: 0;
+        background: var(--t-surface);
+        cursor: pointer;
+      }
+      .tj-end {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .tj-price {
+        font-size: 15px;
+        font-weight: 850;
+        font-variant-numeric: tabular-nums;
+      }
+      .tj-date-off {
+        background: var(--t-surface-3) !important;
+        color: var(--t-muted) !important;
+      }
+      .tj-close {
+        font-weight: 800;
+      }
       .view-switch {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -2088,6 +2106,42 @@ export class AdminTrabajosPage implements OnInit {
   /* =========================
      LABEL ESTADO
   ========================== */
+
+  /* ---------- Formato de la lista ---------- */
+  private static readonly MON = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  private static readonly WEEK = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+  dayNum(d: string) {
+    return String(d || "").slice(8, 10);
+  }
+
+  monthShort(d: string) {
+    return AdminTrabajosPage.MON[Number(String(d || "").slice(5, 7)) - 1] ?? "";
+  }
+
+  weekday(d: string) {
+    const m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return "";
+    return AdminTrabajosPage.WEEK[new Date(+m[1], +m[2] - 1, +m[3]).getDay()];
+  }
+
+  place(job: any) {
+    return job.job_type === "mudanza"
+      ? [job.pickup_point, job.dropoff_point].filter(Boolean).join(" → ") || "Sin dirección"
+      : job.work_point || "Sin dirección";
+  }
+
+  statusTone(status: string) {
+    return (
+      {
+        confirmado: "tone-blue",
+        en_curso: "tone-purple",
+        pendiente_revision: "tone-orange",
+        finalizado: "tone-green",
+        cancelado: "tone-gray",
+      } as Record<string, string>
+    )[status] ?? "tone-gray";
+  }
 
   statusLabel(status: string) {
     return flowStatusLabel(status);

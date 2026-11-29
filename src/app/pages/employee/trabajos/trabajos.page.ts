@@ -91,18 +91,6 @@ import { TabbarComponent } from "../../../components/tabbar.component";
       </ion-refresher>
 
       <div class="page-wrap">
-        <!-- CABECERA -->
-        <div class="intro">
-          <div class="intro-icon">
-            <ion-icon name="briefcase-outline"></ion-icon>
-          </div>
-
-          <div>
-            <h1>Mis trabajos</h1>
-            <p>Consulta tus trabajos y su estado</p>
-          </div>
-        </div>
-
         <!-- SELECTOR DE MES -->
         <section class="t-month">
           <button type="button" class="t-month-arrow" (click)="previousMonth()" aria-label="Mes anterior">

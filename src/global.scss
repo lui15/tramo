@@ -830,3 +830,333 @@ a.b-next {
     flex: 1;
   }
 }
+
+/* =====================================================================
+   SISTEMA V2 — estilo dashboard (fondo gris, tarjetas blancas sin borde,
+   pastillas negras para lo activo, cifras grandes)
+   ===================================================================== */
+
+/* En el ordenador, las pantallas con menú dejan sitio al menú lateral */
+@media (min-width: 1024px) {
+  .ion-page:has(app-tabbar) {
+    padding-left: 264px;
+  }
+}
+
+/* Tarjetas: sin borde en modo claro, solo sombra suave */
+.t-card,
+.t-kpi:not(.k-blue):not(.k-green):not(.k-orange):not(.k-purple),
+.t-tile,
+.t-list,
+.t-month {
+  border-color: transparent;
+}
+html.ion-palette-dark :is(.t-card, .t-kpi, .t-tile, .t-list, .t-month) {
+  border-color: var(--t-border);
+}
+
+/* Selector de mes compacto: flechas redondas, mes en el centro */
+.t-month {
+  padding: 6px;
+  border-radius: 999px;
+}
+.t-month-arrow {
+  border-radius: 999px;
+  border: 0;
+  background: var(--t-surface-2);
+  color: var(--t-text);
+}
+.t-month-current strong {
+  font-size: 16px;
+  font-weight: 850;
+}
+
+/* Pestañas tipo pastilla (la activa en negro) */
+.t-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--t-surface);
+  box-shadow: var(--t-shadow);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  button,
+  a {
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--t-muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 750;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+
+    &.on {
+      background: var(--t-ink);
+      color: var(--t-on-ink);
+    }
+
+    .t-seg-count {
+      min-width: 20px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--t-surface-3);
+      color: var(--t-muted);
+    }
+
+    &.on .t-seg-count {
+      background: rgba(255, 255, 255, 0.18);
+      color: inherit;
+    }
+  }
+}
+html.ion-palette-dark .t-seg button.on .t-seg-count {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+/* Chips de filtro */
+.t-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  button {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--t-border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--t-text-2);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &.on {
+      background: var(--t-ink);
+      border-color: var(--t-ink);
+      color: var(--t-on-ink);
+    }
+  }
+}
+
+/* Variación (+12 % / −3 %) */
+.t-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: var(--t-success-soft);
+  color: var(--t-success);
+
+  &.down {
+    background: var(--t-danger-soft);
+    color: var(--t-danger);
+  }
+
+  &.flat {
+    background: var(--t-surface-3);
+    color: var(--t-muted);
+  }
+}
+
+/* Tarjeta de panel con cabecera (título + acción) */
+.t-panel {
+  background: var(--t-surface);
+  border-radius: var(--t-radius-lg);
+  box-shadow: var(--t-shadow);
+  padding: 18px;
+}
+html.ion-palette-dark .t-panel {
+  border: 1px solid var(--t-border);
+}
+.t-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+
+  h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 850;
+    letter-spacing: -0.3px;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--t-muted);
+  }
+}
+
+/* Gráfico de barras simple (alturas en %, la barra actual resaltada) */
+.t-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 150px;
+  padding-top: 8px;
+
+  .t-bar {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    color: var(--t-muted);
+    cursor: pointer;
+  }
+
+  .t-bar-fill {
+    width: 100%;
+    max-width: 34px;
+    min-height: 4px;
+    border-radius: 10px 10px 6px 6px;
+    background: var(--t-surface-3);
+    transition: height 0.4s ease;
+  }
+
+  .t-bar.on .t-bar-fill {
+    background: var(--t-primary);
+  }
+
+  .t-bar.neg .t-bar-fill {
+    background: var(--t-danger-soft);
+  }
+
+  .t-bar.on.neg .t-bar-fill {
+    background: var(--t-danger);
+  }
+
+  .t-bar-label {
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: capitalize;
+  }
+
+  .t-bar.on .t-bar-label {
+    color: var(--t-text);
+  }
+}
+
+/* Botón principal negro y botón secundario */
+.t-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--t-ink);
+  color: var(--t-on-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 19px;
+  }
+
+  &.ghost {
+    background: var(--t-surface);
+    color: var(--t-text);
+    box-shadow: var(--t-shadow);
+  }
+
+  &.primary {
+    background: var(--t-primary);
+    color: #fff;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Botón flotante "+" */
+.t-fab {
+  position: fixed;
+  right: max(18px, var(--t-safe-right));
+  bottom: calc(96px + var(--t-safe-bottom));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 22px 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--t-ink);
+  color: var(--t-on-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 12px 28px rgba(11, 13, 18, 0.28);
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 24px;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  @media (min-width: 1024px) {
+    bottom: 32px;
+    right: 32px;
+  }
+}
+
+/* Rejilla de paneles en el ordenador */
+.t-grid-2 {
+  display: grid;
+  gap: var(--t-gap);
+
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

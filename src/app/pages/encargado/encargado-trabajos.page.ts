@@ -98,12 +98,12 @@ import {
         </section>
 
         <!-- Grupos -->
-        <section class="e-tabs">
+        <nav class="t-seg" style="margin-bottom: 14px">
           <button type="button" *ngFor="let g of groups" [class.on]="group === g" (click)="group = g">
             {{ groupLabel[g] }}
-            <span>{{ loading ? "–" : count(g) }}</span>
+            <span class="t-seg-count">{{ loading ? "–" : count(g) }}</span>
           </button>
-        </section>
+        </nav>
 
         <div class="e-error" *ngIf="error">
           <ion-icon name="alert-circle-outline"></ion-icon><span>{{ error }}</span>

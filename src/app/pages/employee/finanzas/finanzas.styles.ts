@@ -1229,4 +1229,72 @@ export const MONEY_STYLES = `
           padding-right: 20px;
         }
       }
+
+      /* ===== Rediseño v2: tarjeta principal tipo dashboard ===== */
+      :host {
+        --finance-bg: var(--t-bg);
+      }
+      .fin-content {
+        --background: var(--t-bg);
+      }
+      .fin-wrap {
+        padding-top: 4px !important;
+      }
+      .hero-card {
+        min-height: 0 !important;
+        align-items: flex-start !important;
+        text-align: left !important;
+        padding: 22px !important;
+        border: 0 !important;
+        border-radius: var(--t-radius-xl) !important;
+        background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.25) !important;
+        color: #fff !important;
+        overflow: hidden;
+      }
+      :host-context(html.ion-palette-dark) .hero-card {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%) !important;
+        box-shadow: none !important;
+      }
+      .hero-top-line,
+      .hero-icon-wrapper,
+      .hero-rule,
+      .hero-wave {
+        display: none !important;
+      }
+      .hero-label {
+        color: rgba(255, 255, 255, 0.85) !important;
+        font-size: 12px !important;
+        letter-spacing: 0.6px;
+      }
+      .hero-value {
+        margin-top: 8px !important;
+        color: #fff !important;
+        font-size: 40px !important;
+        font-weight: 900 !important;
+        letter-spacing: -1.4px !important;
+        font-variant-numeric: tabular-nums;
+      }
+      .hero-value small {
+        color: rgba(255, 255, 255, 0.85) !important;
+      }
+      .hero-sub {
+        margin-top: 4px;
+        color: rgba(255, 255, 255, 0.85) !important;
+        font-size: 13px !important;
+      }
+      .stat-row {
+        gap: 10px !important;
+      }
+      .stat-card {
+        min-height: 0 !important;
+        padding: 14px !important;
+        border: 0 !important;
+        border-radius: var(--t-radius-lg) !important;
+        box-shadow: var(--t-shadow) !important;
+        background: var(--t-surface) !important;
+      }
+      .stat-value {
+        font-variant-numeric: tabular-nums;
+      }
 `;
