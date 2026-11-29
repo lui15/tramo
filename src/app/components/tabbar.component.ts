@@ -86,9 +86,13 @@ export function tabsForUrl(url: string): TabItem[] {
         display: block;
       }
       .tb-footer {
-        background: var(--t-surface);
+        background: color-mix(in srgb, var(--t-surface) 86%, transparent);
+        -webkit-backdrop-filter: saturate(180%) blur(18px);
+        backdrop-filter: saturate(180%) blur(18px);
         border-top: 1px solid var(--t-border);
-        padding-bottom: env(safe-area-inset-bottom);
+        padding-bottom: var(--t-safe-bottom);
+        padding-left: var(--t-safe-left);
+        padding-right: var(--t-safe-right);
       }
       .tb-bar {
         display: flex;
@@ -96,33 +100,38 @@ export function tabsForUrl(url: string): TabItem[] {
         align-items: stretch;
         max-width: 640px;
         margin: 0 auto;
-        padding: 6px 6px 8px;
+        padding: 6px 6px 6px;
       }
       .tb-item {
         flex: 1;
+        min-height: 52px;
         display: flex;
         flex-direction: column;
         align-items: center;
+        justify-content: center;
         gap: 3px;
-        padding: 4px 0;
+        padding: 2px 0;
         text-decoration: none;
         color: var(--t-muted);
         -webkit-tap-highlight-color: transparent;
       }
+      .tb-item:active .tb-pill {
+        transform: scale(0.92);
+      }
       .tb-pill {
-        width: 56px;
-        height: 30px;
+        width: 60px;
+        height: 32px;
         border-radius: 999px;
         display: grid;
         place-items: center;
-        transition: background 0.2s ease;
+        transition: background 0.2s ease, transform 0.12s ease;
       }
       .tb-pill ion-icon {
-        font-size: 21px;
+        font-size: 23px;
       }
       .tb-label {
         font-size: 11px;
-        font-weight: 600;
+        font-weight: 700;
         letter-spacing: 0.1px;
       }
       .tb-active {

@@ -65,6 +65,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </ion-refresher>
 
       <div class="t-page">
+        <div class="bento">
         <!-- RESUMEN DEL MES -->
         <section class="t-hero">
           <span class="t-hero-label">Resultado de {{ monthLabel }}</span>
@@ -87,7 +88,6 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
           </div>
         </section>
 
-
         <a class="jf-alert" *ngIf="reviewCount" routerLink="/admin/trabajos">
           <ion-icon name="hourglass-outline"></ion-icon>
           <span>
@@ -98,28 +98,50 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
         </a>
 
         <!-- INDICADORES -->
-        <section class="t-section t-kpis">
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-blue"><ion-icon name="calendar-outline"></ion-icon></div>
-            <span class="t-kpi-label">Próximos trabajos</span>
-            <span class="t-kpi-value">{{ upcomingCount }}</span>
+        <!-- SIGUIENTE TRABAJO (ancha) -->
+        <a class="b-next b-wide" routerLink="/admin/trabajos" *ngIf="upcoming[0] as n; else noNext">
+          <div class="b-next-date">
+            <strong>{{ day(n.job_date) }}</strong>
+            <span>{{ month(n.job_date) }}</span>
           </div>
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-green"><ion-icon name="people-outline"></ion-icon></div>
-            <span class="t-kpi-label">Equipo activo</span>
-            <span class="t-kpi-value">{{ teamCount }}</span>
+          <div class="b-next-main">
+            <small>Siguiente trabajo · {{ (n.start_time || "").slice(0, 5) }}</small>
+            <strong>{{ typeLabel(n.job_type) }} · {{ n.client_name }}</strong>
+            <span>{{ address(n) }}</span>
           </div>
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-orange"><ion-icon name="cash-outline"></ion-icon></div>
+          <span class="b-next-more" *ngIf="upcomingCount > 1">+{{ upcomingCount - 1 }}</span>
+        </a>
+        <ng-template #noNext>
+          <a class="b-next b-wide is-empty" routerLink="/admin/trabajos" *ngIf="!loading">
+            <div class="b-next-date"><ion-icon name="calendar-outline"></ion-icon></div>
+            <div class="b-next-main">
+              <small>Siguiente trabajo</small>
+              <strong>Nada programado</strong>
+              <span>Toca para crear o ver trabajos</span>
+            </div>
+          </a>
+        </ng-template>
+
+        <!-- INDICADORES: uno alto y dos pequeños -->
+        <section class="t-kpis">
+          <a class="t-kpi k-orange b-tall" routerLink="/admin/finanzas">
+            <div class="t-kpi-icon"><ion-icon name="cash-outline"></ion-icon></div>
             <span class="t-kpi-label">Pendiente de pagar</span>
             <span class="t-kpi-value">{{ pendingPay | number: "1.0-0" }} €</span>
-          </div>
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-purple"><ion-icon name="notifications-outline"></ion-icon></div>
+            <span class="t-kpi-sub">Saldo acumulado del equipo</span>
+          </a>
+          <a class="t-kpi k-green" routerLink="/admin/colaboradores">
+            <div class="t-kpi-icon"><ion-icon name="people-outline"></ion-icon></div>
+            <span class="t-kpi-label">Equipo activo</span>
+            <span class="t-kpi-value">{{ teamCount }}</span>
+          </a>
+          <a class="t-kpi k-purple" routerLink="/notificaciones">
+            <div class="t-kpi-icon"><ion-icon name="notifications-outline"></ion-icon></div>
             <span class="t-kpi-label">Avisos sin leer</span>
             <span class="t-kpi-value">{{ (notifications.unread$ | async) ?? 0 }}</span>
-          </div>
+          </a>
         </section>
+        </div>
 
         <!-- ACCESOS RÁPIDOS -->
         <section class="t-section">
@@ -131,7 +153,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
             </a>
             <a class="t-tile" routerLink="/admin/colaboradores">
               <span class="t-tile-icon tone-blue"><ion-icon name="people-outline"></ion-icon></span>
-              <span class="t-tile-label">Colaboradores</span>
+              <span class="t-tile-label">Equipo</span>
             </a>
             <a class="t-tile" routerLink="/admin/trabajos">
               <span class="t-tile-icon tone-orange"><ion-icon name="briefcase-outline"></ion-icon></span>
