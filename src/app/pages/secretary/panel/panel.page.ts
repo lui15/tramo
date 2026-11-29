@@ -36,7 +36,7 @@ import {
 } from "../../../services/supabase.service";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
-import { SecretaryTabbarComponent } from "../../../components/secretary-tabbar.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import { PayrollPanelComponent } from "../../../components/payroll-panel.component";
 
 // =====================================================
@@ -64,7 +64,7 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
     IonButton,
     PageHeaderComponent,
     PayrollPanelComponent,
-    SecretaryTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header title="Equipo" subtitle="Secretaría"></app-page-header>
@@ -159,7 +159,7 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
       </div>
     </ion-content>
 
-    <app-secretary-tabbar></app-secretary-tabbar>
+    <app-tabbar></app-tabbar>
 
     <!-- FICHA DEL COLABORADOR: pagos -->
     <ion-modal [isOpen]="!!selected" (didDismiss)="selected = null">

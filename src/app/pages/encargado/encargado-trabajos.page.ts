@@ -32,7 +32,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../components/page-header.component";
-import { EmployeeTabbarComponent } from "../../components/employee-tabbar.component";
+import { TabbarComponent } from "../../components/tabbar.component";
 import { JobCloseFormComponent } from "../../components/job-close-form.component";
 import { JobPhotosComponent } from "../../components/job-photos.component";
 import { EncargadoJob, JOB_STATUS_LABELS, SupabaseService } from "../../services/supabase.service";
@@ -67,7 +67,7 @@ import {
     IonRefresher,
     IonRefresherContent,
     PageHeaderComponent,
-    EmployeeTabbarComponent,
+    TabbarComponent,
     JobCloseFormComponent,
     JobPhotosComponent,
   ],
@@ -249,7 +249,7 @@ import {
       </ng-template>
     </ion-modal>
 
-    <app-employee-tabbar></app-employee-tabbar>
+    <app-tabbar></app-tabbar>
   `,
   styles: [
     `

@@ -1,6 +1,6 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input, OnInit } from "@angular/core";
 import { NgFor } from "@angular/common";
-import { RouterLink, RouterLinkActive } from "@angular/router";
+import { Router, RouterLink, RouterLinkActive } from "@angular/router";
 import { IonFooter, IonIcon } from "@ionic/angular/standalone";
 import { addIcons } from "ionicons";
 import {
@@ -24,9 +24,40 @@ export interface TabItem {
   icon: string;
 }
 
+// Pestañas de cada zona. La barra elige la lista según la URL
+// (/admin, /secretaria o /employee), así hay un solo componente.
+export const TABS: Record<"admin" | "secretaria" | "employee", TabItem[]> = {
+  admin: [
+    { label: "Inicio", route: "/admin/inicio", icon: "home" },
+    { label: "Trabajos", route: "/admin/trabajos", icon: "briefcase" },
+    { label: "Equipo", route: "/admin/colaboradores", icon: "people" },
+    { label: "Finanzas", route: "/admin/finanzas", icon: "wallet" },
+    { label: "Historial", route: "/admin/historial", icon: "time" },
+  ],
+  secretaria: [
+    { label: "Inicio", route: "/secretaria/inicio", icon: "home" },
+    { label: "Trabajos", route: "/secretaria/trabajos", icon: "briefcase" },
+    { label: "Equipo", route: "/secretaria/equipo", icon: "people" },
+    { label: "Finanzas", route: "/secretaria/finanzas", icon: "wallet" },
+    { label: "Mi dinero", route: "/secretaria/mi-dinero", icon: "cash" },
+  ],
+  employee: [
+    { label: "Inicio", route: "/employee/inicio", icon: "home" },
+    { label: "Trabajos", route: "/employee/trabajos", icon: "briefcase" },
+    { label: "Mi dinero", route: "/employee/finanzas", icon: "wallet" },
+  ],
+};
+
+export function tabsForUrl(url: string): TabItem[] {
+  if (url.startsWith("/secretaria")) return TABS.secretaria;
+  if (url.startsWith("/employee")) return TABS.employee;
+  return TABS.admin;
+}
+
 // =====================================================
-// BARRA INFERIOR COMÚN (todos los roles)
+// BARRA INFERIOR ÚNICA (todos los roles)
 // =====================================================
+// Sin [items], usa las pestañas de la zona de la URL actual.
 @Component({
   selector: "app-tabbar",
   standalone: true,
@@ -106,10 +137,10 @@ export interface TabItem {
     `,
   ],
 })
-export class TabbarComponent {
+export class TabbarComponent implements OnInit {
   @Input() items: TabItem[] = [];
 
-  constructor() {
+  constructor(private readonly router: Router) {
     addIcons({
       "home-outline": homeOutline,
       home,
@@ -124,5 +155,11 @@ export class TabbarComponent {
       "cash-outline": cashOutline,
       cash,
     });
+  }
+
+  ngOnInit() {
+    if (!this.items.length) {
+      this.items = tabsForUrl(this.router.url);
+    }
   }
 }

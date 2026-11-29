@@ -20,7 +20,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
-import { EmployeeTabbarComponent } from "../../../components/employee-tabbar.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import {
   SupabaseService,
   Profile,
@@ -52,7 +52,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
     IonRefresher,
     IonRefresherContent,
     PageHeaderComponent,
-    EmployeeTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header [greeting]="true"></app-page-header>
@@ -152,7 +152,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </div>
     </ion-content>
 
-    <app-employee-tabbar></app-employee-tabbar>
+    <app-tabbar></app-tabbar>
   `,
 })
 export class EmployeeInicioPage {

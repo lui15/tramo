@@ -23,7 +23,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
-import { SecretaryTabbarComponent } from "../../../components/secretary-tabbar.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import { SupabaseService, TeamMember } from "../../../services/supabase.service";
 import {
   NotificationsService,
@@ -51,7 +51,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
     IonRefresher,
     IonRefresherContent,
     PageHeaderComponent,
-    SecretaryTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header [greeting]="true"></app-page-header>
@@ -171,7 +171,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </div>
     </ion-content>
 
-    <app-secretary-tabbar></app-secretary-tabbar>
+    <app-tabbar></app-tabbar>
   `,
 })
 export class SecretaryInicioPage {

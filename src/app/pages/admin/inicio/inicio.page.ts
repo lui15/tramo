@@ -25,7 +25,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
-import { AdminTabbarComponent } from "../../../components/admin-tabbar.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import { SupabaseService } from "../../../services/supabase.service";
 import {
   NotificationsService,
@@ -54,7 +54,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
     IonRefresher,
     IonRefresherContent,
     PageHeaderComponent,
-    AdminTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header [greeting]="true"></app-page-header>
@@ -212,7 +212,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </div>
     </ion-content>
 
-    <app-admin-tabbar></app-admin-tabbar>
+    <app-tabbar></app-tabbar>
   `,
   styles: [
     `

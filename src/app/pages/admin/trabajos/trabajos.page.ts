@@ -47,9 +47,9 @@ import {
 
 import { SupabaseService, Profile } from "../../../services/supabase.service";
 
-import { RoleTabbarComponent } from "../../../components/role-tabbar.component";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import { JobCloseFormComponent } from "../../../components/job-close-form.component";
 import { JobPhotosComponent } from "../../../components/job-photos.component";
 import { JobReviewComponent } from "../../../components/job-review.component";
@@ -65,7 +65,7 @@ import { JOB_STATUS_LABELS } from "../../../services/supabase.service";
     JobPhotosComponent,
     JobReviewComponent,
     ContractJobsComponent,
-    RoleTabbarComponent,
+    TabbarComponent,
     CommonModule,
     FormsModule,
     IonContent,
@@ -733,7 +733,7 @@ import { JOB_STATUS_LABELS } from "../../../services/supabase.service";
       </ng-template>
     </ion-modal>
 
-    <app-role-tabbar></app-role-tabbar>
+    <app-tabbar></app-tabbar>
   `,
 
   styles: [

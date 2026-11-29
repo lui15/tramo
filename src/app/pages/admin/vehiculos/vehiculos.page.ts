@@ -27,7 +27,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
-import { RoleTabbarComponent } from "../../../components/role-tabbar.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import {
   SupabaseService,
   TeamMember,
@@ -77,7 +77,7 @@ function emptyVehicle(): Partial<Vehicle> {
     IonRefresherContent,
     IonSpinner,
     PageHeaderComponent,
-    RoleTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header title="Vehículos" subtitle="Flota">
@@ -300,7 +300,7 @@ function emptyVehicle(): Partial<Vehicle> {
       </ng-template>
     </ion-modal>
 
-    <app-role-tabbar></app-role-tabbar>
+    <app-tabbar></app-tabbar>
   `,
   styles: [
     `

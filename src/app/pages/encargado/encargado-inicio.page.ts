@@ -17,7 +17,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../components/page-header.component";
-import { EmployeeTabbarComponent } from "../../components/employee-tabbar.component";
+import { TabbarComponent } from "../../components/tabbar.component";
 import { EncargadoJob, MyMoney, SupabaseService } from "../../services/supabase.service";
 import {
   MODE_EXPLAIN,
@@ -49,7 +49,7 @@ import {
     IonRefresher,
     IonRefresherContent,
     PageHeaderComponent,
-    EmployeeTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header [greeting]="true"></app-page-header>
@@ -161,7 +161,7 @@ import {
       </div>
     </ion-content>
 
-    <app-employee-tabbar></app-employee-tabbar>
+    <app-tabbar></app-tabbar>
   `,
   styles: [
     `

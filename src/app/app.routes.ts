@@ -5,15 +5,12 @@ import {
   employeeGuard,
   encargadoMatch,
   myMoneyMatch,
-  pendingGuard,
   publicOnlyGuard,
   secretaryGuard,
   signedInGuard,
 } from "./services/auth.guard";
 
-import { AdminLayoutComponent } from "./components/admin-layout.component";
-import { EmployeeLayoutComponent } from "./components/employee-layout.component";
-import { SecretaryLayoutComponent } from "./components/secretary-layout.component";
+import { RoleLayoutComponent } from "./components/role-layout.component";
 
 export const routes: Routes = [
   // =====================================================
@@ -69,18 +66,6 @@ export const routes: Routes = [
   },
 
   // =====================================================
-  // PENDING APPROVAL
-  // =====================================================
-  {
-    path: "pending-approval",
-    loadComponent: () =>
-      import("./pages/pending-approval/pending-approval.page").then(
-        (m) => m.PendingApprovalPage,
-      ),
-    canActivate: [pendingGuard],
-  },
-
-  // =====================================================
   // ADMIN
   // =====================================================
   {
@@ -90,7 +75,7 @@ export const routes: Routes = [
     canActivate: [adminGuard],
 
     // Layout principal del administrador
-    component: AdminLayoutComponent,
+    component: RoleLayoutComponent,
 
     children: [
       // =================================================
@@ -208,7 +193,7 @@ export const routes: Routes = [
   {
     path: "secretaria",
     canActivate: [secretaryGuard],
-    component: SecretaryLayoutComponent,
+    component: RoleLayoutComponent,
     children: [
       {
         path: "",
@@ -284,7 +269,7 @@ export const routes: Routes = [
     canActivate: [employeeGuard],
 
     // Layout principal del empleado
-    component: EmployeeLayoutComponent,
+    component: RoleLayoutComponent,
 
     children: [
       // =================================================

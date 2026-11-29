@@ -78,7 +78,6 @@ import {
   STATUS_LABELS,
 } from "../../../services/supabase.service";
 
-import { RoleTabbarComponent } from "../../../components/role-tabbar.component";
 
 interface EmployeeView extends Profile {
   totalEarned: number;
@@ -98,6 +97,7 @@ function todayISO(): string {
 }
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import { PayrollPanelComponent } from "../../../components/payroll-panel.component";
 
 @Component({
@@ -128,7 +128,7 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
     IonSegmentButton,
     IonTextarea,
 
-    RoleTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header title="Colaboradores" subtitle="Equipo">
@@ -338,7 +338,7 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
       </div>
     </ion-content>
 
-    <app-role-tabbar></app-role-tabbar>
+    <app-tabbar></app-tabbar>
 
     <!-- ======================================================
          MODAL: NUEVO COLABORADOR
@@ -1782,7 +1782,7 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
      CAMBIO: ESTE ES EL CAMBIO PRINCIPAL
     ======================================================= */
 
-      app-admin-tabbar {
+      app-tabbar {
         position: fixed !important;
         left: 0 !important;
         right: 0 !important;
@@ -1938,7 +1938,7 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
           padding-bottom: calc(110px + env(safe-area-inset-bottom));
         }
 
-        app-admin-tabbar {
+        app-tabbar {
           padding-bottom: env(safe-area-inset-bottom);
         }
       }

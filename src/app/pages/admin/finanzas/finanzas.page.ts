@@ -27,7 +27,6 @@ import {
 
 import { addIcons } from "ionicons";
 import { SupabaseService } from "../../../services/supabase.service";
-import { RoleTabbarComponent } from "../../../components/role-tabbar.component";
 import { Router, RouterLink } from "@angular/router";
 
 type ExpenseType =
@@ -75,6 +74,7 @@ interface DayGroup {
 }
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 
 @Component({
   selector: "app-admin-finanzas",
@@ -85,7 +85,7 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
     FormsModule,
     IonContent,
     IonIcon,
-    RoleTabbarComponent,
+    TabbarComponent,
     RouterLink,
   ],
   template: `
@@ -411,7 +411,7 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
     </div>
 
     <div class="admin-tabbar-container">
-      <app-role-tabbar></app-role-tabbar>
+      <app-tabbar></app-tabbar>
     </div>
   `,
   styles: [

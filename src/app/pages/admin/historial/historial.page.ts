@@ -29,7 +29,6 @@ import {
 } from "ionicons/icons";
 
 import { SupabaseService } from "../../../services/supabase.service";
-import { AdminTabbarComponent } from "../../../components/admin-tabbar.component";
 
 type ExpenseType =
   | "pago_vehiculo"
@@ -64,13 +63,14 @@ interface ActivityItem {
 }
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 
 @Component({
   selector: "app-admin-historial",
   standalone: true,
   imports: [
     PageHeaderComponent,
-    AdminTabbarComponent,
+    TabbarComponent,
     CommonModule,
     IonContent,
     IonHeader,
@@ -421,7 +421,7 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
 
     <!-- BARRA INFERIOR -->
     <div class="admin-tabbar-container">
-      <app-admin-tabbar></app-admin-tabbar>
+      <app-tabbar></app-tabbar>
     </div>
   `,
 

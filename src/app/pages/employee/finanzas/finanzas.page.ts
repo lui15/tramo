@@ -27,7 +27,6 @@ import { addIcons } from "ionicons";
 
 import { SupabaseService, Profile } from "../../../services/supabase.service";
 
-import { EmployeeTabbarComponent } from "../../../components/employee-tabbar.component";
 import { MONEY_STYLES } from "./finanzas.styles";
 
 interface FeedItem {
@@ -48,6 +47,7 @@ interface MonthOption {
 }
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 
 @Component({
   selector: "app-employee-finanzas",
@@ -63,7 +63,7 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
     IonToolbar,
     IonTitle,
     IonIcon,
-    EmployeeTabbarComponent,
+    TabbarComponent,
   ],
 
   template: `
@@ -352,7 +352,7 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
     ======================================================== -->
 
     <div class="employee-tabbar-container">
-      <app-employee-tabbar></app-employee-tabbar>
+      <app-tabbar></app-tabbar>
     </div>
   `,
 

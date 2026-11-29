@@ -15,7 +15,7 @@ import { addIcons } from "ionicons";
 import { addOutline, callOutline, closeOutline, peopleOutline, alertCircleOutline, trashOutline } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
-import { AdminTabbarComponent } from "../../../components/admin-tabbar.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import { Associate, SERVICE_LABELS, ServiceType, SupabaseService } from "../../../services/supabase.service";
 
 const SERVICES: ServiceType[] = ["mudanza", "montaje", "reforma"];
@@ -39,7 +39,7 @@ const SERVICE_EMOJI: Record<ServiceType, string> = { mudanza: "🚚", montaje: "
     IonRefresherContent,
     IonSpinner,
     PageHeaderComponent,
-    AdminTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header title="Asociados" subtitle="Contratista" [back]="'/admin/trabajos'">
@@ -131,7 +131,7 @@ const SERVICE_EMOJI: Record<ServiceType, string> = { mudanza: "🚚", montaje: "
       </ng-template>
     </ion-modal>
 
-    <app-admin-tabbar></app-admin-tabbar>
+    <app-tabbar></app-tabbar>
   `,
   styles: [
     `
