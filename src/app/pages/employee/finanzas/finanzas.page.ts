@@ -351,9 +351,7 @@ import { TabbarComponent } from "../../../components/tabbar.component";
          TABBAR
     ======================================================== -->
 
-    <div class="employee-tabbar-container">
-      <app-tabbar></app-tabbar>
-    </div>
+    <app-tabbar></app-tabbar>
   `,
 
   styles: [MONEY_STYLES],

@@ -214,9 +214,7 @@ interface FeedItem {
       </div>
     </ion-content>
 
-    <div class="employee-tabbar-container">
-      <app-tabbar></app-tabbar>
-    </div>
+    <app-tabbar></app-tabbar>
   `,
   styles: [
     MONEY_STYLES,

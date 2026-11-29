@@ -397,9 +397,7 @@ import { TabbarComponent } from "../../../components/tabbar.component";
     </ion-content>
 
     <!-- BARRA INFERIOR -->
-    <div class="admin-tabbar-container">
-      <app-tabbar></app-tabbar>
-    </div>
+    <app-tabbar></app-tabbar>
   `,
 
   styles: [

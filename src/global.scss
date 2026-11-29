@@ -1160,3 +1160,10 @@ html.ion-palette-dark .t-panel {
     align-items: start;
   }
 }
+
+/* La barra inferior flota sobre el contenido: deja sitio al final de cada pantalla */
+@media (max-width: 1023.98px) {
+  .ion-page:has(app-tabbar) ion-content {
+    --padding-bottom: calc(96px + var(--t-safe-bottom));
+  }
+}

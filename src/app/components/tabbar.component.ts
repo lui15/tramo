@@ -86,8 +86,19 @@ export function tabsForUrl(url: string): TabItem[] {
   `,
   styles: [
     `
+      /* La barra se coloca sola: fija abajo en el móvil y a la izquierda
+         en el ordenador. Ninguna pantalla debe cambiar su posición. */
       :host {
         display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        pointer-events: none;
+      }
+      .tb-bar {
+        pointer-events: auto;
       }
       /* ---------- Móvil: barra flotante ---------- */
       .tb-footer {
@@ -155,12 +166,13 @@ export function tabsForUrl(url: string): TabItem[] {
       /* ---------- Ordenador: menú lateral ---------- */
       @media (min-width: 1024px) {
         :host {
-          position: absolute;
+          position: fixed;
           top: 0;
           bottom: 0;
           left: 0;
+          right: auto;
           width: 248px;
-          z-index: 20;
+          z-index: 50;
         }
         .tb-footer {
           height: 100%;

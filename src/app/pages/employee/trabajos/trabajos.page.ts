@@ -1258,25 +1258,6 @@ import { TabbarComponent } from "../../../components/tabbar.component";
          TABBAR
       ===================================================== */
 
-      app-tabbar {
-        position: fixed !important;
-
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-
-        width: 100% !important;
-
-        display: block !important;
-
-        z-index: 99999 !important;
-
-        margin: 0 !important;
-
-        visibility: visible !important;
-
-        opacity: 1 !important;
-      }
 
       /* =====================================================
          MOBILE

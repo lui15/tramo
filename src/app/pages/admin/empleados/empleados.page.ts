@@ -1846,25 +1846,6 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
      CAMBIO: ESTE ES EL CAMBIO PRINCIPAL
     ======================================================= */
 
-      app-tabbar {
-        position: fixed !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-
-        width: 100% !important;
-
-        display: block !important;
-
-        z-index: 99999 !important;
-
-        margin: 0 !important;
-
-        visibility: visible !important;
-        opacity: 1 !important;
-
-        pointer-events: auto !important;
-      }
 
       /* ======================================================
      RESPONSIVE
@@ -2002,9 +1983,6 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
           padding-bottom: calc(110px + env(safe-area-inset-bottom));
         }
 
-        app-tabbar {
-          padding-bottom: env(safe-area-inset-bottom);
-        }
       }
     `,
     `
