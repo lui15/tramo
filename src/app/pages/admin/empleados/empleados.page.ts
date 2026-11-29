@@ -22,6 +22,7 @@ import {
   IonSegment,
   IonSegmentButton,
   IonTextarea,
+  IonToggle,
   AlertController,
   ToastController,
 } from "@ionic/angular/standalone";
@@ -61,6 +62,8 @@ import {
   atOutline,
   eyeOutline,
   eyeOffOutline,
+  callOutline,
+  logoWhatsapp,
 } from "ionicons/icons";
 
 import { addIcons } from "ionicons";
@@ -97,6 +100,7 @@ function todayISO(): string {
 }
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { formatPhone, normalizePhone } from "../../../services/phone";
 import { TabbarComponent } from "../../../components/tabbar.component";
 import { PayrollPanelComponent } from "../../../components/payroll-panel.component";
 
@@ -118,6 +122,7 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
     IonButtons,
     IonButton,
     IonInput,
+    IonToggle,
     IonSelect,
     IonSelectOption,
     IonBadge,
@@ -437,6 +442,20 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
               </ion-item>
 
               <ion-item class="form-item" lines="none">
+                <ion-icon slot="start" name="call-outline"></ion-icon>
+                <ion-label position="stacked"> Teléfono móvil (opcional) </ion-label>
+                <ion-input type="tel" inputmode="tel" placeholder="+34 600 00 00 00" maxlength="20"
+                           [(ngModel)]="createForm.phone"></ion-input>
+              </ion-item>
+
+              <ion-item class="form-item" lines="none">
+                <ion-icon slot="start" name="logo-whatsapp"></ion-icon>
+                <ion-toggle [(ngModel)]="createForm.notify_whatsapp" [disabled]="!createForm.phone">
+                  Avisos por WhatsApp
+                </ion-toggle>
+              </ion-item>
+
+              <ion-item class="form-item" lines="none">
                 <ion-icon slot="start" name="shield-checkmark-outline"></ion-icon>
                 <ion-label position="stacked"> Estado de la cuenta </ion-label>
                 <ion-select [(ngModel)]="createForm.account_status" interface="popover">
@@ -587,6 +606,21 @@ import { PayrollPanelComponent } from "../../../components/payroll-panel.compone
                   <ion-icon slot="start" name="calendar-outline"></ion-icon>
                   <ion-label position="stacked"> Fecha de incorporación </ion-label>
                   <ion-input type="date" [(ngModel)]="editForm.hire_date" [disabled]="saving || isDeleted(selected)"></ion-input>
+                </ion-item>
+
+                <ion-item class="form-item" lines="none">
+                  <ion-icon slot="start" name="call-outline"></ion-icon>
+                  <ion-label position="stacked"> Teléfono móvil </ion-label>
+                  <ion-input type="tel" inputmode="tel" placeholder="+34 600 00 00 00" maxlength="20"
+                             [(ngModel)]="editForm.phone" [disabled]="saving || isDeleted(selected)"></ion-input>
+                </ion-item>
+
+                <ion-item class="form-item" lines="none">
+                  <ion-icon slot="start" name="logo-whatsapp"></ion-icon>
+                  <ion-toggle [(ngModel)]="editForm.notify_whatsapp"
+                              [disabled]="saving || isDeleted(selected) || !editForm.phone">
+                    Avisos por WhatsApp
+                  </ion-toggle>
                 </ion-item>
 
                 <ion-button expand="block" class="primary-btn" (click)="saveData()" [disabled]="saving || isDeleted(selected)">
@@ -2281,7 +2315,9 @@ export class AdminEmpleadosPage implements OnInit {
     username: string;
     role: StaffRole;
     hire_date: string;
-  } = { full_name: "", username: "", role: "ayudante", hire_date: "" };
+    phone: string;
+    notify_whatsapp: boolean;
+  } = { full_name: "", username: "", role: "ayudante", hire_date: "", phone: "", notify_whatsapp: false };
 
   editPhoto: File | null = null;
 
@@ -2316,6 +2352,8 @@ export class AdminEmpleadosPage implements OnInit {
       : ["secretaria", "encargado", "ayudante"];
 
     addIcons({
+      "call-outline": callOutline,
+      "logo-whatsapp": logoWhatsapp,
       "people-outline": peopleOutline,
       "person-add-outline": personAddOutline,
       "search-outline": searchOutline,
@@ -2495,6 +2533,8 @@ export class AdminEmpleadosPage implements OnInit {
       salary_type: "hora" as SalaryType,
       salary_rate: null as number | null,
       account_status: "activo" as AccountStatus,
+      phone: "",
+      notify_whatsapp: false,
     };
   }
 
@@ -2611,6 +2651,11 @@ export class AdminEmpleadosPage implements OnInit {
     this.saving = true;
 
     try {
+      const phone = normalizePhone(f.phone);
+      if (phone === "") {
+        throw new Error("Teléfono no válido. Usa el formato internacional, por ejemplo +34600000000.");
+      }
+
       const avatarPath = this.createPhoto
         ? await this.supabase.uploadAvatar(this.createPhoto)
         : null;
@@ -2625,6 +2670,8 @@ export class AdminEmpleadosPage implements OnInit {
         salary_rate: rate,
         account_status: f.account_status,
         avatar_path: avatarPath,
+        phone,
+        notify_whatsapp: !!phone && f.notify_whatsapp,
       });
 
       const credentials = `Usuario: ${username}\nContraseña: ${f.password}`;
@@ -2678,6 +2725,8 @@ export class AdminEmpleadosPage implements OnInit {
       username: employee.username || "",
       role: (employee.role === "admin" ? "ayudante" : employee.role) as StaffRole,
       hire_date: employee.hire_date || "",
+      phone: formatPhone((employee as any).phone ?? null),
+      notify_whatsapp: !!(employee as any).notify_whatsapp,
     };
 
     this.salaryForm = {
@@ -2740,6 +2789,11 @@ export class AdminEmpleadosPage implements OnInit {
     this.saving = true;
 
     try {
+      const phone = normalizePhone(this.editForm.phone);
+      if (phone === "") {
+        throw new Error("Teléfono no válido. Usa el formato internacional, por ejemplo +34600000000.");
+      }
+
       const avatarPath = this.editPhoto
         ? await this.supabase.uploadAvatar(this.editPhoto)
         : undefined;
@@ -2749,6 +2803,8 @@ export class AdminEmpleadosPage implements OnInit {
         username,
         role: this.editForm.role,
         hire_date: this.editForm.hire_date || null,
+        phone,
+        notify_whatsapp: !!phone && this.editForm.notify_whatsapp,
         ...(avatarPath ? { avatar_path: avatarPath } : {}),
       });
 

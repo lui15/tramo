@@ -1,5 +1,6 @@
 import { Component } from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { Capacitor } from "@capacitor/core";
 import { AlertController, IonContent, IonIcon, IonSpinner, IonToggle } from "@ionic/angular/standalone";
@@ -11,6 +12,8 @@ import {
   notificationsOutline,
   chevronForwardOutline,
   shieldCheckmarkOutline,
+  logoWhatsapp,
+  callOutline,
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../components/page-header.component";
@@ -18,6 +21,7 @@ import { BiometricSetupService } from "../../services/biometric-setup.service";
 import { NotificationsService } from "../../services/notifications.service";
 import { Profile, ROLE_LABELS, SupabaseService } from "../../services/supabase.service";
 import { ThemeMode, ThemeService } from "../../services/theme.service";
+import { LOCALE_OPTIONS, TIMEZONE_OPTIONS, formatPhone, normalizePhone } from "../../services/phone";
 
 // =====================================================
 // AJUSTES (todos los roles)
@@ -27,7 +31,7 @@ import { ThemeMode, ThemeService } from "../../services/theme.service";
 @Component({
   selector: "app-settings",
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonSpinner, IonToggle, PageHeaderComponent],
+  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, IonToggle, PageHeaderComponent],
   template: `
     <app-page-header title="Ajustes" subtitle="Configuración" [back]="true"></app-page-header>
 
@@ -83,6 +87,59 @@ import { ThemeMode, ThemeService } from "../../services/theme.service";
               <span>Pon una contraseña nueva para tu cuenta</span>
             </div>
             <ion-icon class="st-chev" name="chevron-forward-outline"></ion-icon>
+          </button>
+        </section>
+
+        <!-- CONTACTO Y AVISOS -->
+        <h3 class="st-title">📱 Contacto y avisos</h3>
+        <section class="st-card st-contact">
+          <label class="st-field">
+            <span><ion-icon name="call-outline"></ion-icon> Teléfono móvil</span>
+            <input
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="+34 600 00 00 00"
+              maxlength="20"
+              [(ngModel)]="contact.phone"
+              (blur)="tidyPhone()"
+            />
+            <small *ngIf="phoneError" class="st-error">{{ phoneError }}</small>
+            <small *ngIf="!phoneError">Formato internacional. Si es de España basta con los 9 números.</small>
+          </label>
+
+          <div class="st-row">
+            <span class="st-icon tone-green"><ion-icon name="logo-whatsapp"></ion-icon></span>
+            <div class="st-main">
+              <strong>Avisos por WhatsApp</strong>
+              <span>{{ contact.phone ? "Trabajos asignados, cambios y cancelaciones" : "Primero añade tu teléfono" }}</span>
+            </div>
+            <ion-toggle
+              [checked]="contact.notify_whatsapp"
+              [disabled]="!contact.phone"
+              (ionChange)="contact.notify_whatsapp = $any($event).detail.checked"
+              aria-label="Avisos por WhatsApp"
+            ></ion-toggle>
+          </div>
+
+          <div class="st-grid2">
+            <label class="st-field">
+              <span>Idioma</span>
+              <select [(ngModel)]="contact.locale">
+                <option *ngFor="let o of locales" [value]="o.value">{{ o.label }}</option>
+              </select>
+            </label>
+            <label class="st-field">
+              <span>Zona horaria</span>
+              <select [(ngModel)]="contact.timezone">
+                <option *ngFor="let o of timezones" [value]="o.value">{{ o.label }}</option>
+              </select>
+            </label>
+          </div>
+
+          <button type="button" class="st-save" [disabled]="contactBusy || !contactDirty" (click)="saveContact()">
+            <ion-spinner *ngIf="contactBusy" name="crescent"></ion-spinner>
+            {{ contactBusy ? "Guardando…" : "Guardar contacto" }}
           </button>
         </section>
 
@@ -198,6 +255,72 @@ import { ThemeMode, ThemeService } from "../../services/theme.service";
         font-size: 13px;
         font-weight: 800;
       }
+      .st-contact {
+        padding: 14px;
+        display: grid;
+        gap: 12px;
+      }
+      .st-contact .st-row {
+        padding-left: 0;
+        padding-right: 0;
+      }
+      .st-field {
+        display: grid;
+        gap: 6px;
+      }
+      .st-field > span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--t-muted);
+      }
+      .st-field input,
+      .st-field select {
+        min-height: 48px;
+        padding: 0 14px;
+        border-radius: 14px;
+        border: 1px solid var(--t-border);
+        background: var(--t-surface-2, var(--t-surface));
+        color: var(--t-text);
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+        width: 100%;
+      }
+      .st-field small {
+        font-size: 12px;
+        color: var(--t-muted);
+      }
+      .st-field small.st-error {
+        color: var(--t-danger);
+        font-weight: 700;
+      }
+      .st-grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .st-save {
+        min-height: 48px;
+        border: 0;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--t-on-primary, #fff);
+        background: var(--t-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .st-save:disabled {
+        opacity: 0.5;
+      }
+      .tone-green {
+        background: rgba(37, 211, 102, 0.14);
+        color: #1faa55;
+      }
       .st-card {
         border-radius: 20px;
         background: var(--t-surface);
@@ -284,6 +407,61 @@ import { ThemeMode, ThemeService } from "../../services/theme.service";
 })
 export class SettingsPage {
   profile: Profile | null = null;
+
+  // Contacto y avisos
+  readonly locales = LOCALE_OPTIONS;
+  readonly timezones = TIMEZONE_OPTIONS;
+  contact = { phone: "", notify_whatsapp: false, locale: "es-ES", timezone: "Europe/Madrid" };
+  private contactSaved = "";
+  contactBusy = false;
+  phoneError = "";
+
+  get contactDirty(): boolean {
+    return JSON.stringify(this.contact) !== this.contactSaved;
+  }
+
+  private fillContact(p: Profile | null) {
+    this.contact = {
+      phone: formatPhone(p?.phone ?? null),
+      notify_whatsapp: !!p?.notify_whatsapp,
+      locale: p?.locale || "es-ES",
+      timezone: p?.timezone || "Europe/Madrid",
+    };
+    this.contactSaved = JSON.stringify(this.contact);
+    this.phoneError = "";
+  }
+
+  tidyPhone() {
+    const n = normalizePhone(this.contact.phone);
+    this.phoneError = n === "" ? "Teléfono no válido. Ejemplo: +34 600 00 00 00" : "";
+    if (n) this.contact.phone = formatPhone(n);
+    if (n === null) this.contact.notify_whatsapp = false; // sin teléfono no hay WhatsApp
+  }
+
+  async saveContact() {
+    const phone = normalizePhone(this.contact.phone);
+    if (phone === "") {
+      this.phoneError = "Teléfono no válido. Ejemplo: +34 600 00 00 00";
+      return;
+    }
+    this.contactBusy = true;
+    try {
+      this.profile = await this.supabase.updateMyContact({
+        phone,
+        notify_whatsapp: !!phone && this.contact.notify_whatsapp,
+        locale: this.contact.locale,
+        timezone: this.contact.timezone,
+      });
+      this.fillContact(this.profile);
+      const a = await this.alertCtrl.create({ header: "Guardado", message: "Tus datos de contacto están al día.", buttons: ["OK"] });
+      await a.present();
+    } catch (err: any) {
+      const a = await this.alertCtrl.create({ header: "No se pudo guardar", message: err?.message ?? String(err), buttons: ["OK"] });
+      await a.present();
+    } finally {
+      this.contactBusy = false;
+    }
+  }
   mode: ThemeMode = "light";
   bioAvailable = false;
   bioEnabled = false;
@@ -305,6 +483,8 @@ export class SettingsPage {
       "notifications-outline": notificationsOutline,
       "chevron-forward-outline": chevronForwardOutline,
       "shield-checkmark-outline": shieldCheckmarkOutline,
+      "logo-whatsapp": logoWhatsapp,
+      "call-outline": callOutline,
     });
     this.mode = this.theme.mode;
   }
@@ -312,6 +492,7 @@ export class SettingsPage {
   async ionViewWillEnter() {
     this.mode = this.theme.mode;
     this.profile = await this.supabase.getMyProfile().catch(() => null);
+    this.fillContact(this.profile);
     this.bioAvailable = await this.bioSetup.isAvailable();
     this.bioEnabled = this.bioSetup.isEnabled();
   }

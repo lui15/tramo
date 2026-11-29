@@ -4,7 +4,8 @@
 // ---------------------------------------------------------------------
 // Acciones (body.action):
 //   create          Crear colaborador (cuenta + perfil + salario inicial)
-//   update          Editar nombre, usuario, cargo, fecha de alta, foto
+//   update          Editar nombre, usuario, cargo, fecha de alta, foto,
+//                   teléfono (E.164), avisos por WhatsApp, idioma y zona horaria
 //   reset_password  Restablecer contraseña (obliga a cambiarla al entrar)
 //   set_status      activo | suspendido | desactivado
 //   unlock          Quitar bloqueo por intentos fallidos
@@ -17,9 +18,12 @@ import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   fail,
   json,
+  LOCALES,
   MIN_PASSWORD,
+  normalizePhone,
   normalizeUsername,
   preflight,
+  TIMEZONE_RE,
   USERNAME_RE,
 } from "../_shared/http.ts";
 
@@ -35,6 +39,34 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 function isDate(value: unknown): value is string {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+/**
+ * Lee teléfono, WhatsApp, idioma y zona del cuerpo de la petición.
+ * Devuelve los cambios o un texto de error.
+ */
+function contactChanges(body: Record<string, unknown>): Record<string, unknown> | string {
+  const out: Record<string, unknown> = {};
+  if (body.phone !== undefined) {
+    const phone = normalizePhone(body.phone);
+    if (phone === "") return "Teléfono no válido. Usa el formato internacional, por ejemplo +34600000000.";
+    out.phone = phone;
+  }
+  if (body.notify_whatsapp !== undefined) {
+    out.notify_whatsapp = body.notify_whatsapp === true;
+  }
+  if (body.locale !== undefined) {
+    if (!LOCALES.includes(String(body.locale))) return "Idioma no válido.";
+    out.locale = body.locale;
+  }
+  if (body.timezone !== undefined) {
+    if (!TIMEZONE_RE.test(String(body.timezone))) return "Zona horaria no válida.";
+    out.timezone = body.timezone;
+  }
+  if (out.notify_whatsapp === true && out.phone === null) {
+    return "Para recibir avisos por WhatsApp hace falta un teléfono.";
+  }
+  return out;
 }
 
 async function audit(admin: Admin, actor: string, action: string, entityId: string, details: unknown) {
@@ -112,6 +144,11 @@ Deno.serve(async (req: Request) => {
       const salaryRate = Number(body.salary_rate);
       const hireDate = isDate(body.hire_date) ? body.hire_date : today();
       const status = STATUSES.includes(body.account_status) ? body.account_status : "activo";
+      const contact = contactChanges(body);
+      if (typeof contact === "string") return fail(contact);
+      if (contact.notify_whatsapp === true && !contact.phone) {
+        return fail("Para recibir avisos por WhatsApp hace falta un teléfono.");
+      }
 
       if (fullName.length < 2) return fail("Introduce el nombre y apellidos.");
       if (!USERNAME_RE.test(username)) {
@@ -160,6 +197,7 @@ Deno.serve(async (req: Request) => {
           salary_rate: salaryRate,
           payment_method: salaryType === "mes" ? "fijo" : "acumulativo",
           fixed_salary: salaryType === "mes" ? salaryRate : null,
+          ...contact,
         })
         .eq("id", userId);
 
@@ -226,10 +264,19 @@ Deno.serve(async (req: Request) => {
       if (body.avatar_path !== undefined) {
         changes.avatar_path = body.avatar_path || null;
       }
+      const contact = contactChanges(body);
+      if (typeof contact === "string") return fail(contact);
+      Object.assign(changes, contact);
       if (Object.keys(changes).length === 0) return fail("No hay cambios.");
 
       const { error } = await admin.from("profiles").update(changes).eq("id", target.id);
-      if (error) return fail(error.message);
+      if (error) {
+        if (/profiles_phone_unique/.test(error.message)) return fail("Ese teléfono ya está en otra cuenta.", 409);
+        if (/profiles_whatsapp_needs_phone/.test(error.message)) {
+          return fail("Para recibir avisos por WhatsApp hace falta un teléfono.");
+        }
+        return fail(error.message);
+      }
 
       await audit(admin, actor, "update_user", target.id, changes);
       return json({ ok: true });

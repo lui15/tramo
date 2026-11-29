@@ -34,3 +34,22 @@ export const MIN_PASSWORD = 8;
 export function normalizeUsername(value: unknown): string {
   return String(value ?? "").trim().toLowerCase();
 }
+
+// ---------------------------------------------------------------------
+// Teléfono en formato internacional E.164 (+34600000000)
+// Acepta "600 00 00 00", "0034600000000" o "+34 600-000-000".
+// Un número español de 9 cifras (6, 7, 8 o 9) recibe el prefijo +34.
+// ---------------------------------------------------------------------
+export const E164_RE = /^\+[1-9]\d{7,14}$/;
+
+export function normalizePhone(value: unknown, defaultCountry = "+34"): string | null {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  let v = raw.replace(/[\s().-]/g, "");
+  if (v.startsWith("00")) v = "+" + v.slice(2);
+  if (!v.startsWith("+") && /^[6789]\d{8}$/.test(v)) v = defaultCountry + v;
+  return E164_RE.test(v) ? v : "";
+}
+
+export const LOCALES = ["es-ES", "en-US", "pt-PT", "ro-RO", "fr-FR"];
+export const TIMEZONE_RE = /^([A-Za-z]+(\/[A-Za-z_+-]+)+|UTC)$/;
