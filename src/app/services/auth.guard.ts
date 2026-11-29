@@ -100,11 +100,35 @@ export const signedInGuard: CanActivateFn = async () => {
 // LOGIN
 // =====================================================
 //
-// No redirigimos automáticamente desde /login: al abrir
-// la app siempre se puede ver el login. Las rutas
-// protegidas siguen protegidas por sus guards.
+// Como Trello: si ya hay una sesión guardada en el móvil y la cuenta está
+// activa, la app entra directa al inicio de su rol, sin pedir contraseña
+// ni huella. El login (y la huella) solo aparece al cerrar sesión, si la
+// sesión caduca o si la cuenta deja de estar activa.
 //
-export const publicOnlyGuard: CanActivateFn = () => true;
+export const publicOnlyGuard: CanActivateFn = async () => {
+  const supabase = inject(SupabaseService);
+  const router = inject(Router);
+
+  const { data } = await supabase.supabase.auth.getSession();
+  if (!data.session) {
+    return true;
+  }
+
+  const profile = await loadProfile(supabase);
+
+  if (isUsable(profile)) {
+    return router.parseUrl(
+      profile.must_change_password ? "/cuenta/clave" : homeForRole(profile.role),
+    );
+  }
+
+  if (profile) {
+    // Cuenta suspendida o eliminada: se cierra la sesión y se queda en el login
+    await supabase.signOut();
+  }
+
+  return true;
+};
 
 // =====================================================
 // PANEL DEL ENCARGADO
