@@ -23,6 +23,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { WebPushCardComponent } from "../../../components/web-push-card.component";
 import { TabbarComponent } from "../../../components/tabbar.component";
 import { SupabaseService, TeamMember } from "../../../services/supabase.service";
 import {
@@ -44,6 +45,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
   selector: "app-secretary-inicio",
   standalone: true,
   imports: [
+    WebPushCardComponent,
     CommonModule,
     RouterLink,
     IonContent,
@@ -62,6 +64,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </ion-refresher>
 
       <div class="t-page">
+        <app-web-push-card></app-web-push-card>
         <div class="bento">
         <a class="jf-alert" *ngIf="reviewCount" routerLink="/secretaria/trabajos">
           <ion-icon name="hourglass-outline"></ion-icon>

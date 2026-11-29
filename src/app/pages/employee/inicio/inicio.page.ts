@@ -20,6 +20,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { WebPushCardComponent } from "../../../components/web-push-card.component";
 import { TabbarComponent } from "../../../components/tabbar.component";
 import {
   SupabaseService,
@@ -45,6 +46,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
   selector: "app-employee-inicio",
   standalone: true,
   imports: [
+    WebPushCardComponent,
     CommonModule,
     RouterLink,
     IonContent,
@@ -63,6 +65,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </ion-refresher>
 
       <div class="t-page">
+        <app-web-push-card></app-web-push-card>
         <div class="bento">
         <!-- MI FICHA Y SALDO -->
         <section class="t-hero">

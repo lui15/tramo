@@ -3,11 +3,15 @@
 // del destinatario. La llama la base de datos (trigger dispatch_push)
 // con la cabecera x-webhook-secret = WEBHOOK_SECRET.
 // Secretos: FIREBASE_SERVICE_ACCOUNT (JSON), WEBHOOK_SECRET.
+// Dispositivos "web" (app instalada desde el navegador, p. ej. iPhone sin
+// App Store): Web Push con las claves VAPID guardadas en Vault
+// (public.tramo_vapid_keys, solo service_role).
 // Se despliega con verify_jwt = false (la protege el secreto).
 // =====================================================================
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { fail, json, preflight } from "../_shared/http.ts";
+import { sendWebPush, type VapidKeys, type WebSubscription } from "../_shared/webpush.ts";
 
 interface ServiceAccount {
   project_id: string;
@@ -112,7 +116,8 @@ Deno.serve(async (req: Request) => {
 
   try {
     const sa = JSON.parse(Deno.env.get("FIREBASE_SERVICE_ACCOUNT") ?? "{}") as ServiceAccount;
-    const accessToken = await getAccessToken(sa);
+    let accessToken: string | null = null;
+    let vapid: VapidKeys | null = null;
 
     // FCM solo admite valores de tipo string en "data"
     const data: Record<string, string> = { notification_id: n.id, type: n.type };
@@ -124,6 +129,36 @@ Deno.serve(async (req: Request) => {
     const errors: string[] = [];
 
     for (const t of tokens) {
+      // ----- App web (Web Push) -----
+      if (t.plataforma === "web") {
+        try {
+          if (!vapid) {
+            const { data: k, error } = await admin.rpc("tramo_vapid_keys");
+            if (error || !k) throw new Error("sin claves VAPID");
+            vapid = k as VapidKeys;
+          }
+          const status = await sendWebPush(
+            JSON.parse(t.token) as WebSubscription,
+            { title: n.title, body: n.body, tag: n.id, data },
+            vapid,
+          );
+          if (status >= 200 && status < 300) {
+            sent++;
+          } else {
+            errors.push(`WEB_${status}`);
+            // Suscripción caducada o anulada: se borra
+            if (status === 404 || status === 410) {
+              await admin.from("device_tokens").delete().eq("id", t.id);
+            }
+          }
+        } catch (e) {
+          errors.push(`WEB:${String((e as Error).message ?? e).slice(0, 60)}`);
+        }
+        continue;
+      }
+
+      // ----- Android / iPhone nativo (FCM) -----
+      if (!accessToken) accessToken = await getAccessToken(sa);
       const res = await fetch(
         `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,
         {

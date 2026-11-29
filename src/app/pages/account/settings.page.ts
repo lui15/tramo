@@ -1,3 +1,4 @@
+import { WebPushCardComponent } from "../../components/web-push-card.component";
 import { Component } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
@@ -31,7 +32,7 @@ import { LOCALE_OPTIONS, TIMEZONE_OPTIONS, formatPhone, normalizePhone } from ".
 @Component({
   selector: "app-settings",
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, IonToggle, PageHeaderComponent],
+  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, IonToggle, PageHeaderComponent, WebPushCardComponent],
   template: `
     <app-page-header title="Ajustes" subtitle="Configuración" [back]="true"></app-page-header>
 
@@ -92,6 +93,7 @@ import { LOCALE_OPTIONS, TIMEZONE_OPTIONS, formatPhone, normalizePhone } from ".
 
         <!-- CONTACTO Y AVISOS -->
         <h3 class="st-title">📱 Contacto y avisos</h3>
+        <app-web-push-card [always]="true"></app-web-push-card>
         <section class="st-card st-contact">
           <label class="st-field">
             <span><ion-icon name="call-outline"></ion-icon> Teléfono móvil</span>

@@ -7,6 +7,7 @@ import { RealtimeChannel } from "@supabase/supabase-js";
 import { ToastController } from "@ionic/angular/standalone";
 
 import { SupabaseService } from "./supabase.service";
+import { WebPushService } from "./web-push.service";
 
 export interface AppNotification {
   id: string;
@@ -38,6 +39,7 @@ export class NotificationsService {
     private readonly router: Router,
     private readonly zone: NgZone,
     private readonly toastCtrl: ToastController,
+    private readonly webPush: WebPushService,
   ) {}
 
   /** Arranca todo para el usuario con sesión. Idempotente. */
@@ -148,6 +150,10 @@ export class NotificationsService {
 
   private async registerPush() {
     if (!Capacitor.isNativePlatform()) {
+      // App web: service worker y, si ya se dio permiso, renovar la suscripción.
+      // El permiso se pide desde un botón (Ajustes o el aviso de Inicio).
+      await this.webPush.registerWorker();
+      await this.webPush.refresh();
       return;
     }
 

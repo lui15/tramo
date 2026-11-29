@@ -17,6 +17,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../components/page-header.component";
+import { WebPushCardComponent } from "../../components/web-push-card.component";
 import { TabbarComponent } from "../../components/tabbar.component";
 import { EncargadoJob, MyMoney, SupabaseService } from "../../services/supabase.service";
 import {
@@ -42,6 +43,7 @@ import {
   selector: "app-encargado-inicio",
   standalone: true,
   imports: [
+    WebPushCardComponent,
     CommonModule,
     RouterLink,
     IonContent,
@@ -60,6 +62,7 @@ import {
       </ion-refresher>
 
       <div class="t-page">
+        <app-web-push-card></app-web-push-card>
         <div class="e-error" *ngIf="error">
           <ion-icon name="alert-circle-outline"></ion-icon>
           <span>{{ error }}</span>
