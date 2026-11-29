@@ -27,7 +27,6 @@ import {
 
 import { addIcons } from "ionicons";
 import { SupabaseService } from "../../../services/supabase.service";
-import { RoleTabbarComponent } from "../../../components/role-tabbar.component";
 import { Router, RouterLink } from "@angular/router";
 
 type ExpenseType =
@@ -75,6 +74,7 @@ interface DayGroup {
 }
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 
 @Component({
   selector: "app-admin-finanzas",
@@ -85,16 +85,16 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
     FormsModule,
     IonContent,
     IonIcon,
-    RoleTabbarComponent,
+    TabbarComponent,
     RouterLink,
   ],
   template: `
     <app-page-header title="Finanzas" [subtitle]="isSecretary ? 'Secretaría' : 'Empresa'"></app-page-header>
 
-    <ion-content class="fin-content" [fullscreen]="false">
-      <div class="fin-wrap" *ngIf="loaded">
-        <!-- 1. SELECTOR DE MES (fijo arriba al hacer scroll) -->
-        <nav class="t-month month-sticky">
+    <ion-content>
+      <div class="t-page fx" *ngIf="loaded">
+        <!-- MES -->
+        <nav class="t-month fx-month">
           <button type="button" class="t-month-arrow" (click)="previousMonth()" aria-label="Mes anterior">
             <ion-icon name="chevron-back-outline"></ion-icon>
           </button>
@@ -107,187 +107,180 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
           </button>
         </nav>
 
-        <!-- 2. GANANCIA -->
-        <section class="profit-card" [class.negative]="displayedProfit < 0">
-          <div class="profit-icon">
-            <ion-icon name="trending-up-outline"></ion-icon>
-          </div>
-          <span class="profit-label">Ganancia del mes</span>
-          <div class="profit-value">
-            {{ displayedProfit | number: "1.2-2" }}<small>€</small>
-          </div>
-          <span class="profit-sub">Generado − Empleados − Gastos</span>
-        </section>
-
-        <!-- 3. GENERADO / GASTOS -->
-        <section class="stat-row">
-          <div class="stat-card generado">
-            <ion-icon name="wallet-outline"></ion-icon>
-            <span class="stat-label">Generado</span>
-            <span class="stat-value">
-              {{ displayedGenerated | number: "1.2-2" }}<small>€</small>
-            </span>
-          </div>
-
-          <div class="stat-card gastos">
-            <ion-icon name="receipt-outline"></ion-icon>
-            <span class="stat-label">Gastos</span>
-            <span class="stat-value">
-              {{ displayedExpenses | number: "1.2-2" }}<small>€</small>
-            </span>
-          </div>
-        </section>
-
-        <!-- 3b. COMO CONTRATISTA (solo administrador) -->
-        <section class="contract-fin" *ngIf="!isSecretary">
-          <div class="contract-fin-head">
-            <strong>🤝 Como contratista</strong>
-            <a routerLink="/admin/asociados">Asociados ›</a>
-          </div>
-          <div class="contract-fin-grid">
-            <div class="contract-box">
-              <span>Presupuestos del mes</span>
-              <strong>{{ contract.budget | number: "1.2-2" }} €</strong>
-              <small>{{ contract.count }} {{ contract.count === 1 ? "trabajo" : "trabajos" }}</small>
+        <div class="fx-top">
+          <!-- GANANCIA -->
+          <section class="t-hero fx-hero" [class.fx-neg]="displayedProfit < 0">
+            <div class="fx-hero-head">
+              <span class="t-hero-label">Ganancia del mes</span>
+              <span class="t-delta" *ngIf="profitDelta !== null"
+                    [class.down]="profitDelta < 0" [class.flat]="profitDelta === 0">
+                {{ profitDelta > 0 ? "▲" : profitDelta < 0 ? "▼" : "=" }}
+                {{ (profitDelta < 0 ? -profitDelta : profitDelta) | number: "1.0-0" }} %
+              </span>
             </div>
-            <div class="contract-box mine">
-              <span>Lo que gano yo</span>
-              <strong>{{ contract.earning | number: "1.2-2" }} €</strong>
-              <small>{{ contract.paid | number: "1.2-2" }} € cobrado · {{ contract.earning - contract.paid | number: "1.2-2" }} € por cobrar</small>
-            </div>
-          </div>
-          <p class="contract-note">Va aparte, no se suma a "Generado". Los trabajos se gestionan en Trabajos › Como contratista.</p>
-        </section>
-
-        <!-- 4. DEUDA CON EMPLEADOS (acumulado hasta el mes) -->
-        <section class="debt-card">
-          <div class="debt-title">
-            <strong>Saldo con empleados</strong>
-            <span>Acumulado hasta {{ currentMonthLabel }}</span>
-          </div>
-
-          <div class="debt-row">
-            <div class="debt-item pendiente">
-              <ion-icon name="time-outline"></ion-icon>
-              <div>
-                <span class="stat-label">Pendiente</span>
-                <span class="debt-value">
-                  {{ displayedPending | number: "1.2-2" }} €
-                </span>
+            <span class="t-hero-value">{{ displayedProfit | number: "1.2-2" }} €</span>
+            <span class="t-hero-sub">Generado − empleados − gastos</span>
+            <div class="t-hero-grid">
+              <div class="t-hero-mini">
+                <span>Generado</span>
+                <strong>{{ displayedGenerated | number: "1.0-0" }} €</strong>
+              </div>
+              <div class="t-hero-mini">
+                <span>Empleados</span>
+                <strong>{{ displayedDistributed | number: "1.0-0" }} €</strong>
+              </div>
+              <div class="t-hero-mini">
+                <span>Gastos</span>
+                <strong>{{ displayedExpenses | number: "1.0-0" }} €</strong>
               </div>
             </div>
+          </section>
 
-            <div class="debt-item pagado">
-              <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <!-- ÚLTIMOS 6 MESES -->
+          <section class="t-panel fx-chart">
+            <div class="t-panel-head">
               <div>
-                <span class="stat-label">Pagado</span>
-                <span class="debt-value">
-                  {{ cumulativePaid | number: "1.2-2" }} €
-                </span>
+                <h3>Últimos 6 meses</h3>
+                <p>Ganancia por mes · toca una barra para verlo</p>
               </div>
+            </div>
+            <div class="t-bars">
+              <button
+                type="button"
+                class="t-bar"
+                *ngFor="let m of monthSeries"
+                [class.on]="m.current"
+                [class.neg]="m.profit < 0"
+                (click)="goToMonth(m.date)"
+                [attr.aria-label]="m.label + ': ' + (m.profit | number: '1.0-0') + ' €'"
+              >
+                <span class="fx-bar-value" *ngIf="m.current">{{ m.profit | number: "1.0-0" }} €</span>
+                <span class="t-bar-fill" [style.height.%]="m.height"></span>
+                <span class="t-bar-label">{{ m.label }}</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <div class="t-grid-2 fx-row">
+          <!-- SALDO CON EMPLEADOS -->
+          <section class="t-panel">
+            <div class="t-panel-head">
+              <div>
+                <h3>Saldo con empleados</h3>
+                <p>Acumulado hasta {{ currentMonthLabel }}</p>
+              </div>
+              <span class="t-delta" *ngIf="cumulativeEarned > 0" [class.flat]="displayedPending === 0" [class.down]="displayedPending > 0">
+                {{ displayedPaidPercentage | number: "1.0-0" }} % pagado
+              </span>
+            </div>
+            <div class="fx-pair">
+              <div>
+                <span>Pendiente</span>
+                <strong [class.fx-warn]="displayedPending > 0">{{ displayedPending | number: "1.2-2" }} €</strong>
+              </div>
+              <div>
+                <span>Pagado</span>
+                <strong>{{ cumulativePaid | number: "1.2-2" }} €</strong>
+              </div>
+            </div>
+            <div class="fx-progress" *ngIf="cumulativeEarned > 0">
+              <span [style.width.%]="displayedPaidPercentage"></span>
+            </div>
+          </section>
+
+          <!-- COMO CONTRATISTA (solo administrador) -->
+          <section class="t-panel" *ngIf="!isSecretary">
+            <div class="t-panel-head">
+              <div>
+                <h3>Como contratista</h3>
+                <p>Va aparte, no suma a "Generado"</p>
+              </div>
+              <a class="fx-link" routerLink="/admin/asociados">Asociados ›</a>
+            </div>
+            <div class="fx-pair">
+              <div>
+                <span>Presupuestos · {{ contract.count }}</span>
+                <strong>{{ contract.budget | number: "1.2-2" }} €</strong>
+              </div>
+              <div>
+                <span>Lo que gano yo</span>
+                <strong class="fx-good">{{ contract.earning | number: "1.2-2" }} €</strong>
+              </div>
+            </div>
+            <p class="fx-foot">
+              {{ contract.paid | number: "1.2-2" }} € cobrado ·
+              {{ contract.earning - contract.paid | number: "1.2-2" }} € por cobrar
+            </p>
+          </section>
+        </div>
+
+        <!-- MOVIMIENTOS -->
+        <section class="t-panel fx-moves">
+          <div class="t-panel-head">
+            <div>
+              <h3>Movimientos</h3>
+              <p>{{ filteredActivities.length }} en {{ currentMonthLabel }}</p>
             </div>
           </div>
 
-          <div class="split-progress" *ngIf="cumulativeEarned > 0">
-            <div
-              class="split-progress-fill"
-              [style.width.%]="displayedPaidPercentage"
-            ></div>
-          </div>
-          <span class="split-caption" *ngIf="cumulativeEarned > 0">
-            {{ displayedPaidPercentage | number: "1.0-0" }}% del reparto saldado
-          </span>
-        </section>
-
-        <!-- 5. ACTIVIDAD -->
-        <section class="activity-section">
-          <div class="section-title">
-            <strong>Movimientos</strong>
-            <span>Ingresos y salidas de {{ currentMonthLabel }}</span>
-          </div>
-
-          <div class="filter-chips">
+          <div class="t-chips fx-chips">
             <button
               *ngFor="let f of filters"
               type="button"
-              class="chip"
-              [class.active]="activityFilter === f.value"
+              [class.on]="activityFilter === f.value"
               (click)="setFilter(f.value)"
             >
               {{ f.label }}
             </button>
           </div>
 
-          <div class="day-group" *ngFor="let group of groupedActivities">
-            <div class="day-header">
+          <div class="fx-day" *ngFor="let group of groupedActivities">
+            <div class="fx-day-head">
               <span>{{ group.label }}</span>
-              <span [class.neg]="group.total < 0">
-                {{ group.total > 0 ? "+" : ""
-                }}{{ group.total | number: "1.2-2" }} €
+              <span class="t-num" [class.fx-bad]="group.total < 0" [class.fx-good]="group.total > 0">
+                {{ group.total > 0 ? "+" : "" }}{{ group.total | number: "1.2-2" }} €
               </span>
             </div>
-
-            <div class="ledger">
-              <div
-                class="ledger-row"
-                *ngFor="let activity of group.items"
-                [class.tappable]="activity.type === 'expense'"
-                [attr.role]="activity.type === 'expense' ? 'button' : null"
-                [attr.tabindex]="activity.type === 'expense' ? 0 : null"
-                (click)="activity.expense && editExpense(activity.expense)"
-                (keyup.enter)="
-                  activity.expense && editExpense(activity.expense)
-                "
-              >
-                <div class="activity-icon" [ngClass]="activity.iconClass">
-                  <ion-icon [name]="activity.icon"></ion-icon>
-                </div>
-
-                <div class="ledger-main">
-                  <span class="ledger-type">{{ activity.title }}</span>
-                  <span class="ledger-description">{{
-                    activity.description
-                  }}</span>
-                  <span class="ledger-date">{{
-                    activity.time || "--:--"
-                  }}</span>
-                </div>
-
-                <span
-                  class="ledger-amount"
-                  [ngClass]="{
-                    income: activity.amount > 0,
-                    expense: activity.amount < 0,
-                  }"
-                >
-                  {{ activity.amount > 0 ? "+" : ""
-                  }}{{ activity.amount | number: "1.2-2" }} €
-                </span>
+            <div
+              class="t-row fx-move"
+              *ngFor="let activity of group.items"
+              [class.fx-tap]="activity.type === 'expense'"
+              [attr.role]="activity.type === 'expense' ? 'button' : null"
+              [attr.tabindex]="activity.type === 'expense' ? 0 : null"
+              (click)="activity.expense && editExpense(activity.expense)"
+              (keyup.enter)="activity.expense && editExpense(activity.expense)"
+            >
+              <div class="t-row-icon" [ngClass]="activity.amount > 0 ? 'tone-green' : activity.type === 'settlement' ? 'tone-purple' : 'tone-orange'">
+                <ion-icon [name]="activity.icon"></ion-icon>
               </div>
+              <div class="t-row-main">
+                <strong>{{ activity.title }}</strong>
+                <span>{{ activity.description }}{{ activity.time ? " · " + activity.time : "" }}</span>
+              </div>
+              <span class="t-row-end" [class.fx-good]="activity.amount > 0">
+                {{ activity.amount > 0 ? "+" : "" }}{{ activity.amount | number: "1.2-2" }} €
+              </span>
             </div>
           </div>
 
-          <div class="empty-state" *ngIf="groupedActivities.length === 0">
+          <div class="t-empty" *ngIf="groupedActivities.length === 0">
             <ion-icon name="cash-outline"></ion-icon>
-            <h4>No hay movimientos en este mes</h4>
-            <p>
-              Los trabajos finalizados, los pagos a empleados y los gastos
-              aparecerán aquí.
-            </p>
+            No hay movimientos en este mes.
           </div>
         </section>
       </div>
 
-      <div class="loading-state" *ngIf="!loaded">
-        <div class="loading-spinner"></div>
-        <span>Cargando finanzas...</span>
+      <div class="t-page" *ngIf="!loaded">
+        <div class="t-skeleton" style="height: 220px; margin-bottom: 12px"></div>
+        <div class="t-skeleton" style="height: 180px"></div>
       </div>
     </ion-content>
 
     <!-- BOTÓN FLOTANTE: AÑADIR GASTO -->
     <button
       type="button"
-      class="fab-expense"
+      class="t-fab"
       *ngIf="loaded && !showExpenseModal"
       (click)="openNewExpense()"
       aria-label="Añadir gasto"
@@ -410,12 +403,141 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
       </div>
     </div>
 
-    <div class="admin-tabbar-container">
-      <app-role-tabbar></app-role-tabbar>
-    </div>
+    <app-tabbar></app-tabbar>
   `,
   styles: [
     `
+
+      /* ===== Rediseño v2 ===== */
+      .fx {
+        padding-bottom: 120px;
+      }
+      .fx-month {
+        max-width: 420px;
+        margin: 4px auto 14px;
+      }
+      .fx-top,
+      .fx-row {
+        display: grid;
+        gap: var(--t-gap);
+        margin-bottom: var(--t-gap);
+      }
+      @media (min-width: 900px) {
+        .fx-top {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+      }
+      .fx-hero-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .fx-hero .t-delta {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+      }
+      .fx-hero.fx-neg {
+        background: linear-gradient(135deg, #dc2626 0%, #9f1239 100%);
+        box-shadow: 0 14px 30px rgba(220, 38, 38, 0.25);
+      }
+      .fx-chart .t-bars {
+        height: 170px;
+      }
+      .fx-bar-value {
+        font-size: 12px;
+        font-weight: 850;
+        color: var(--t-text);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .fx-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .fx-pair > div {
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: var(--t-surface-2);
+      }
+      .fx-pair span {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--t-muted);
+      }
+      .fx-pair strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 20px;
+        font-weight: 850;
+        letter-spacing: -0.5px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .fx-progress {
+        height: 8px;
+        margin-top: 14px;
+        border-radius: 999px;
+        background: var(--t-surface-3);
+        overflow: hidden;
+      }
+      .fx-progress span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--t-success);
+      }
+      .fx-foot {
+        margin: 10px 2px 0;
+        font-size: 13px;
+        color: var(--t-muted);
+      }
+      .fx-link {
+        font-size: 14px;
+        font-weight: 750;
+        color: var(--t-primary);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .fx-good {
+        color: var(--t-success);
+      }
+      .fx-bad {
+        color: var(--t-danger);
+      }
+      .fx-warn {
+        color: var(--t-warning);
+      }
+      .fx-chips {
+        margin-bottom: 6px;
+      }
+      .fx-day-head {
+        display: flex;
+        justify-content: space-between;
+        padding: 14px 2px 6px;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--t-muted);
+      }
+      .fx-move {
+        padding-left: 0;
+        padding-right: 0;
+      }
+      .fx-day .fx-move:last-child {
+        border-bottom: 0;
+      }
+      .fx-tap {
+        cursor: pointer;
+      }
+      .fx-tap:active {
+        background: var(--t-surface-2);
+      }
       :host {
         /* Altura real del header del layout padre */
         --admin-header-offset: calc(78px + env(safe-area-inset-top));
@@ -1486,6 +1608,58 @@ export class AdminFinanzasPage implements OnInit {
   /* =========================================================
      NAVEGACIÓN Y FILTROS
   ========================================================= */
+
+  /* ---------- Serie de 6 meses y variación ---------- */
+
+  /** Ganancia de un mes concreto (misma fórmula que la del mes elegido). */
+  private profitOf(month: Date): number {
+    const idx = this.monthIndex(month);
+    const inMonth = (v: string) => {
+      const d = this.parseDate(v);
+      return !!d && this.monthIndex(d) === idx;
+    };
+    const jobs = this.finishedJobs.filter((j: any) => inMonth(this.jobDate(j)));
+    const ids = new Set(jobs.map((j: any) => String(j.id)));
+    const generated = this.sum(jobs, (j: any) => j.total_cost);
+    const distributed = this.sum(
+      this.participants.filter((p) => ids.has(String(p.job_id ?? ""))),
+      (p) => p.amount_earned,
+    );
+    const spent = this.sum(this.expenses.filter((e) => inMonth(e.expense_date)), (e) => e.amount);
+    return generated - distributed - spent;
+  }
+
+  get monthSeries(): { date: Date; label: string; profit: number; height: number; current: boolean }[] {
+    const base = this.selectedMonth;
+    const rows = [5, 4, 3, 2, 1, 0].map((back) => {
+      const date = new Date(base.getFullYear(), base.getMonth() - back, 1);
+      return {
+        date,
+        label: date.toLocaleDateString("es-ES", { month: "short" }).replace(".", ""),
+        profit: this.profitOf(date),
+        height: 0,
+        current: back === 0,
+      };
+    });
+    const max = Math.max(1, ...rows.map((r) => Math.abs(r.profit)));
+    for (const r of rows) r.height = Math.max(4, (Math.abs(r.profit) / max) * 100);
+    return rows;
+  }
+
+  /** % de cambio de la ganancia frente al mes anterior (null si no hay base). */
+  get profitDelta(): number | null {
+    const prev = this.profitOf(
+      new Date(this.selectedMonth.getFullYear(), this.selectedMonth.getMonth() - 1, 1),
+    );
+    if (!prev) return null;
+    return Math.round(((this.displayedProfit - prev) / Math.abs(prev)) * 100);
+  }
+
+  goToMonth(date: Date) {
+    this.selectedMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+    this.updateFilteredActivities();
+    void this.loadContract();
+  }
 
   previousMonth() {
     this.selectedMonth = new Date(

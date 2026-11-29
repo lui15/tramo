@@ -20,7 +20,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
-import { EmployeeTabbarComponent } from "../../../components/employee-tabbar.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import {
   SupabaseService,
   Profile,
@@ -52,7 +52,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
     IonRefresher,
     IonRefresherContent,
     PageHeaderComponent,
-    EmployeeTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header [greeting]="true"></app-page-header>
@@ -63,6 +63,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </ion-refresher>
 
       <div class="t-page">
+        <div class="bento">
         <!-- MI FICHA Y SALDO -->
         <section class="t-hero">
           <span class="t-hero-label">
@@ -113,17 +114,18 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
 
         <!-- INDICADORES -->
         <section class="t-section t-kpis">
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-blue"><ion-icon name="time-outline"></ion-icon></div>
+          <div class="t-kpi k-blue">
+            <div class="t-kpi-icon"><ion-icon name="time-outline"></ion-icon></div>
             <span class="t-kpi-label">Horas trabajadas</span>
             <span class="t-kpi-value">{{ hours | number: "1.0-1" }} h</span>
           </div>
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-purple"><ion-icon name="calendar-outline"></ion-icon></div>
+          <div class="t-kpi k-purple">
+            <div class="t-kpi-icon"><ion-icon name="calendar-outline"></ion-icon></div>
             <span class="t-kpi-label">Días trabajados</span>
             <span class="t-kpi-value">{{ days | number: "1.0-1" }}</span>
           </div>
         </section>
+        </div>
 
         <!-- ÚLTIMOS TRABAJOS REALIZADOS -->
         <section class="t-section">
@@ -152,7 +154,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </div>
     </ion-content>
 
-    <app-employee-tabbar></app-employee-tabbar>
+    <app-tabbar></app-tabbar>
   `,
 })
 export class EmployeeInicioPage {

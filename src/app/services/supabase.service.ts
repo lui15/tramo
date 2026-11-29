@@ -73,7 +73,16 @@ export interface Profile {
   deleted_at: string | null;
   last_login_at: string | null;
   created_at?: string;
+  /** Teléfono E.164 (+34600000000) o null. */
+  phone?: string | null;
+  /** Acepta avisos por WhatsApp. */
+  notify_whatsapp?: boolean;
+  locale?: string;
+  timezone?: string;
 }
+
+/** Datos de contacto que cada usuario puede cambiar de sí mismo. */
+export type ContactFields = Partial<Pick<Profile, "phone" | "notify_whatsapp" | "locale" | "timezone">>;
 
 export interface SalaryHistoryEntry {
   id: string;
@@ -106,6 +115,10 @@ export interface NewCollaborator {
   salary_rate: number;
   account_status: AccountStatus;
   avatar_path?: string | null;
+  phone?: string | null;
+  notify_whatsapp?: boolean;
+  locale?: string;
+  timezone?: string;
 }
 
 /** Ruta de inicio de cada rol. */
@@ -169,7 +182,7 @@ export interface PayrollSummary {
 // =========================================================
 // CIERRE DE TRABAJOS EN DOS PASOS
 // =========================================================
-export type JobStatus = "pendiente" | "confirmado" | "en_curso" | "pendiente_revision" | "finalizado";
+export type JobStatus = "pendiente" | "confirmado" | "en_curso" | "pendiente_revision" | "finalizado" | "cancelado";
 
 export const JOB_STATUS_LABELS: Record<string, string> = {
   pendiente: "Pendiente",
@@ -177,6 +190,7 @@ export const JOB_STATUS_LABELS: Record<string, string> = {
   en_curso: "En curso",
   pendiente_revision: "En revisión",
   finalizado: "Finalizado",
+  cancelado: "Cancelado",
 };
 
 export interface CloseParticipantInput {
@@ -336,6 +350,7 @@ export interface EncargadoJob {
   dropoff_point: string | null;
   work_point: string | null;
   details: string | null;
+  cancel_reason?: string | null;
 }
 
 export interface MyMoneyJob {
@@ -564,6 +579,26 @@ export class SupabaseService {
   // COLABORADORES - ADMIN (Edge Function admin-users)
   // =========================================================
 
+  /** El usuario conectado cambia su teléfono, WhatsApp, idioma o zona. */
+  async updateMyContact(changes: ContactFields): Promise<Profile | null> {
+    const me = await this.getMyProfile();
+    if (!me) throw new Error("Tienes que iniciar sesión.");
+    const { error } = await this.supabase.from("profiles").update(changes).eq("id", me.id);
+    if (error) {
+      if (/profiles_phone_unique|duplicate key/i.test(error.message)) {
+        throw new Error("Ese teléfono ya está en otra cuenta.");
+      }
+      if (/profiles_phone_e164/i.test(error.message)) {
+        throw new Error("Teléfono no válido. Usa el formato internacional, por ejemplo +34600000000.");
+      }
+      if (/profiles_whatsapp_needs_phone/i.test(error.message)) {
+        throw new Error("Para recibir avisos por WhatsApp hace falta un teléfono.");
+      }
+      throw new Error(this.friendlyDbError(error.message));
+    }
+    return this.getMyProfile(true);
+  }
+
   async createCollaborator(input: NewCollaborator) {
     return this.callFunction<{ id: string }>("admin-users", {
       action: "create",
@@ -575,7 +610,8 @@ export class SupabaseService {
     id: string,
     changes: Partial<
       Pick<Profile, "full_name" | "username" | "role" | "hire_date" | "avatar_path">
-    >,
+    > &
+      ContactFields,
   ) {
     return this.callFunction("admin-users", {
       action: "update",

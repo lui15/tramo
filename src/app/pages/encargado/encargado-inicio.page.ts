@@ -17,7 +17,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../components/page-header.component";
-import { EmployeeTabbarComponent } from "../../components/employee-tabbar.component";
+import { TabbarComponent } from "../../components/tabbar.component";
 import { EncargadoJob, MyMoney, SupabaseService } from "../../services/supabase.service";
 import {
   MODE_EXPLAIN,
@@ -49,7 +49,7 @@ import {
     IonRefresher,
     IonRefresherContent,
     PageHeaderComponent,
-    EmployeeTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header [greeting]="true"></app-page-header>
@@ -161,7 +161,7 @@ import {
       </div>
     </ion-content>
 
-    <app-employee-tabbar></app-employee-tabbar>
+    <app-tabbar></app-tabbar>
   `,
   styles: [
     `
@@ -181,8 +181,8 @@ import {
         flex-shrink: 0;
       }
       .e-pay {
-        padding: 20px;
-        border-radius: var(--t-radius-lg);
+        padding: 22px;
+        border-radius: var(--t-radius-xl);
         background: var(--t-surface);
         border: 1px solid var(--t-border);
         box-shadow: var(--t-shadow);
@@ -218,9 +218,10 @@ import {
       }
       .e-pay-amount {
         margin-top: 14px;
-        font-size: 34px;
-        font-weight: 800;
-        letter-spacing: -0.8px;
+        font-size: 40px;
+        font-weight: 900;
+        letter-spacing: -1.4px;
+        font-variant-numeric: tabular-nums;
         color: var(--t-text);
         line-height: 1.1;
       }
@@ -239,7 +240,7 @@ import {
       .e-groups {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
+        gap: var(--t-gap);
       }
       .e-group {
         display: flex;

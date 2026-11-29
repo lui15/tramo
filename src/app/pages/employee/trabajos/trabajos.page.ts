@@ -35,7 +35,6 @@ import {
 
 import { SupabaseService, JOB_STATUS_LABELS } from "../../../services/supabase.service";
 import { JobCloseFormComponent } from "../../../components/job-close-form.component";
-import { EmployeeTabbarComponent } from "../../../components/employee-tabbar.component";
 
 interface ConfirmedJob {
   id: any;
@@ -64,13 +63,14 @@ interface FinishedJob {
 }
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 
 @Component({
   selector: "app-employee-trabajos",
   standalone: true,
   imports: [
     PageHeaderComponent,
-    EmployeeTabbarComponent,
+    TabbarComponent,
     CommonModule,
     IonContent,
     IonHeader,
@@ -91,18 +91,6 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
       </ion-refresher>
 
       <div class="page-wrap">
-        <!-- CABECERA -->
-        <div class="intro">
-          <div class="intro-icon">
-            <ion-icon name="briefcase-outline"></ion-icon>
-          </div>
-
-          <div>
-            <h1>Mis trabajos</h1>
-            <p>Consulta tus trabajos y su estado</p>
-          </div>
-        </div>
-
         <!-- SELECTOR DE MES -->
         <section class="t-month">
           <button type="button" class="t-month-arrow" (click)="previousMonth()" aria-label="Mes anterior">
@@ -308,7 +296,7 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
       </ng-template>
     </ion-modal>
 
-    <app-employee-tabbar></app-employee-tabbar>
+    <app-tabbar></app-tabbar>
   `,
 
   styles: [
@@ -1270,7 +1258,7 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
          TABBAR
       ===================================================== */
 
-      app-employee-tabbar {
+      app-tabbar {
         position: fixed !important;
 
         left: 0 !important;

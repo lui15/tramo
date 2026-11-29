@@ -23,7 +23,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
-import { SecretaryTabbarComponent } from "../../../components/secretary-tabbar.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 import { SupabaseService, TeamMember } from "../../../services/supabase.service";
 import {
   NotificationsService,
@@ -51,7 +51,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
     IonRefresher,
     IonRefresherContent,
     PageHeaderComponent,
-    SecretaryTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header [greeting]="true"></app-page-header>
@@ -62,7 +62,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </ion-refresher>
 
       <div class="t-page">
-
+        <div class="bento">
         <a class="jf-alert" *ngIf="reviewCount" routerLink="/secretaria/trabajos">
           <ion-icon name="hourglass-outline"></ion-icon>
           <span>
@@ -72,28 +72,54 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
           <ion-icon name="chevron-forward-outline"></ion-icon>
         </a>
 
+        <!-- SIGUIENTE TRABAJO (ancha) -->
+        <a class="b-next b-wide" routerLink="/secretaria/trabajos" *ngIf="upcoming[0] as n; else noNext">
+          <div class="b-next-date">
+            <strong>{{ day(n.job_date) }}</strong>
+            <span>{{ month(n.job_date) }}</span>
+          </div>
+          <div class="b-next-main">
+            <small>Siguiente trabajo · {{ (n.start_time || "").slice(0, 5) }}</small>
+            <strong>{{ typeLabel(n.job_type) }} · {{ n.client_name }}</strong>
+            <span>{{ address(n) }}</span>
+          </div>
+          <span class="b-next-more" *ngIf="upcoming.length > 1">+{{ upcoming.length - 1 }}</span>
+        </a>
+        <ng-template #noNext>
+          <a class="b-next b-wide is-empty" routerLink="/secretaria/trabajos" *ngIf="!loading">
+            <div class="b-next-date"><ion-icon name="calendar-outline"></ion-icon></div>
+            <div class="b-next-main">
+              <small>Siguiente trabajo</small>
+              <strong>Nada programado</strong>
+              <span>Toca para ver los trabajos</span>
+            </div>
+          </a>
+        </ng-template>
+
         <section class="t-kpis">
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-blue"><ion-icon name="people-outline"></ion-icon></div>
+          <a class="t-kpi k-blue b-tall" routerLink="/secretaria/equipo">
+            <div class="t-kpi-icon"><ion-icon name="people-outline"></ion-icon></div>
             <span class="t-kpi-label">Equipo activo</span>
             <span class="t-kpi-value">{{ activeCount }}</span>
-          </div>
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-green"><ion-icon name="briefcase-outline"></ion-icon></div>
+            <span class="t-kpi-sub">Personas dadas de alta</span>
+          </a>
+          <a class="t-kpi k-green" routerLink="/secretaria/equipo">
+            <div class="t-kpi-icon"><ion-icon name="briefcase-outline"></ion-icon></div>
             <span class="t-kpi-label">Encargados</span>
             <span class="t-kpi-value">{{ countRole("encargado") }}</span>
-          </div>
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-orange"><ion-icon name="person-outline"></ion-icon></div>
+          </a>
+          <a class="t-kpi k-orange" routerLink="/secretaria/equipo">
+            <div class="t-kpi-icon"><ion-icon name="person-outline"></ion-icon></div>
             <span class="t-kpi-label">Ayudantes</span>
             <span class="t-kpi-value">{{ countRole("ayudante") }}</span>
-          </div>
-          <div class="t-kpi">
-            <div class="t-kpi-icon tone-purple"><ion-icon name="notifications-outline"></ion-icon></div>
+          </a>
+          <a class="t-kpi k-purple b-wide b-row" routerLink="/notificaciones">
+            <div class="t-kpi-icon"><ion-icon name="notifications-outline"></ion-icon></div>
             <span class="t-kpi-label">Avisos sin leer</span>
             <span class="t-kpi-value">{{ (notifications.unread$ | async) ?? 0 }}</span>
-          </div>
+          </a>
         </section>
+        </div>
 
         <section class="t-section">
           <div class="t-section-head"><h2>Accesos rápidos</h2></div>
@@ -171,7 +197,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       </div>
     </ion-content>
 
-    <app-secretary-tabbar></app-secretary-tabbar>
+    <app-tabbar></app-tabbar>
   `,
 })
 export class SecretaryInicioPage {

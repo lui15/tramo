@@ -106,14 +106,6 @@ export const signedInGuard: CanActivateFn = async () => {
 //
 export const publicOnlyGuard: CanActivateFn = () => true;
 
-// Compatibilidad: la antigua pantalla "pendiente de aprobación" ya no se usa
-// (las cuentas las crea el administrador). Redirige a donde corresponda.
-export const pendingGuard: CanActivateFn = async () => {
-  const supabase = inject(SupabaseService);
-  const router = inject(Router);
-  return redirectOut(supabase, router, await loadProfile(supabase));
-};
-
 // =====================================================
 // PANEL DEL ENCARGADO
 // =====================================================

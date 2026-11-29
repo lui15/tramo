@@ -29,7 +29,6 @@ import {
 } from "ionicons/icons";
 
 import { SupabaseService } from "../../../services/supabase.service";
-import { AdminTabbarComponent } from "../../../components/admin-tabbar.component";
 
 type ExpenseType =
   | "pago_vehiculo"
@@ -64,13 +63,14 @@ interface ActivityItem {
 }
 
 import { PageHeaderComponent } from "../../../components/page-header.component";
+import { TabbarComponent } from "../../../components/tabbar.component";
 
 @Component({
   selector: "app-admin-historial",
   standalone: true,
   imports: [
     PageHeaderComponent,
-    AdminTabbarComponent,
+    TabbarComponent,
     CommonModule,
     IonContent,
     IonHeader,
@@ -79,21 +79,10 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
     IonIcon,
   ],
   template: `
-    <app-page-header title="Historial" subtitle="Trabajos finalizados"></app-page-header>
+    <app-page-header title="Historial" subtitle="Actividad económica"></app-page-header>
 
     <ion-content class="history-content">
       <div class="history-wrap">
-        <!-- INTRO -->
-        <section class="history-intro">
-          <div class="intro-text">
-            <span>HISTORIAL</span>
-
-            <h1>Actividad económica</h1>
-
-            <p>Trabajos, pagos a empleados y gastos</p>
-          </div>
-        </section>
-
         <!-- SELECTOR DE MES -->
         <section class="t-month">
           <button type="button" class="t-month-arrow" (click)="previousMonth()" aria-label="Mes anterior">
@@ -108,22 +97,10 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
           </button>
         </section>
 
-        <!-- CABECERA ACTIVIDAD -->
-        <section class="activity-header">
-          <div>
-            <span class="activity-kicker"> MOVIMIENTOS </span>
-
-            <h2>
-              Actividad de
-              {{ monthNames[selectedMonth] | titlecase }}
-              {{ selectedYear }}
-            </h2>
-          </div>
-
-          <div class="activity-count">
-            {{ filteredActivities.length }}
-          </div>
-        </section>
+        <div class="hx-count">
+          <strong>Movimientos</strong>
+          <span>{{ filteredActivities.length }} en {{ monthNames[selectedMonth] }} {{ selectedYear }}</span>
+        </div>
 
         <!-- LISTA CON SCROLL INTERNO -->
         <section class="activity-section">
@@ -421,12 +398,86 @@ import { PageHeaderComponent } from "../../../components/page-header.component";
 
     <!-- BARRA INFERIOR -->
     <div class="admin-tabbar-container">
-      <app-admin-tabbar></app-admin-tabbar>
+      <app-tabbar></app-tabbar>
     </div>
   `,
 
   styles: [
     `
+
+      /* ===== Rediseño v2 ===== */
+      .history-wrap .t-month {
+        max-width: 420px;
+        margin: 4px auto 16px;
+      }
+      .hx-count {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin: 0 4px 10px;
+      }
+      .hx-count strong {
+        font-size: 20px;
+        font-weight: 850;
+        letter-spacing: -0.4px;
+      }
+      .hx-count span {
+        font-size: 13px;
+        color: var(--t-muted);
+      }
+      .activity-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      .activity-list {
+        gap: 0 !important;
+        background: var(--t-surface);
+        border-radius: var(--t-radius-lg);
+        box-shadow: var(--t-shadow);
+        overflow: hidden;
+      }
+      .activity-card {
+        margin: 0 !important;
+        padding: 14px 16px !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--t-border) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+      }
+      .activity-card:last-child {
+        border-bottom: 0 !important;
+      }
+      .activity-card::before {
+        display: none !important;
+      }
+      .activity-icon {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 12px !important;
+      }
+      .activity-type {
+        font-size: 10px !important;
+      }
+      .activity-main h3 {
+        font-size: 15px !important;
+        margin: 1px 0 0 !important;
+      }
+      .activity-amount {
+        font-size: 15px !important;
+        font-variant-numeric: tabular-nums;
+      }
+      .activity-description {
+        margin: 2px 0 0 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .details-button {
+        margin-top: 6px !important;
+        padding: 0 !important;
+        min-height: 32px;
+      }
       :host {
         --history-bg: var(--t-surface-2);
         --history-white: #ffffff;

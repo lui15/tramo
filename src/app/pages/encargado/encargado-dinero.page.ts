@@ -19,8 +19,7 @@ import {
 } from "ionicons/icons";
 
 import { PageHeaderComponent } from "../../components/page-header.component";
-import { EmployeeTabbarComponent } from "../../components/employee-tabbar.component";
-import { SecretaryTabbarComponent } from "../../components/secretary-tabbar.component";
+import { TabbarComponent } from "../../components/tabbar.component";
 import { MyMoney, SupabaseService } from "../../services/supabase.service";
 import { MONEY_STYLES } from "../employee/finanzas/finanzas.styles";
 import { MonthCursor, eur, fmtDate, fmtTime, monthLabelFromKey, num, typeLabel } from "./encargado.shared";
@@ -55,8 +54,7 @@ interface FeedItem {
     IonRefresher,
     IonRefresherContent,
     PageHeaderComponent,
-    EmployeeTabbarComponent,
-    SecretaryTabbarComponent,
+    TabbarComponent,
   ],
   template: `
     <app-page-header title="Mi dinero" subtitle="Mis cuentas"></app-page-header>
@@ -217,8 +215,7 @@ interface FeedItem {
     </ion-content>
 
     <div class="employee-tabbar-container">
-      <app-secretary-tabbar *ngIf="isSecretary; else empBar"></app-secretary-tabbar>
-      <ng-template #empBar><app-employee-tabbar></app-employee-tabbar></ng-template>
+      <app-tabbar></app-tabbar>
     </div>
   `,
   styles: [
