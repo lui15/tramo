@@ -258,24 +258,18 @@ import {
           <div class="form-wrap">
             <div class="form-card">
               <!-- TIPO -->
-              <ion-item class="form-item" fill="outline" shape="round">
-                <ion-select
-                  label="Tipo de trabajo"
-                  [(ngModel)]="newJob.job_type"
-                >
-                  <ion-select-option value="mudanza">
-                    Mudanza
-                  </ion-select-option>
-
-                  <ion-select-option value="reforma">
-                    Reforma
-                  </ion-select-option>
-
-                  <ion-select-option value="montaje">
-                    Montaje
-                  </ion-select-option>
-                </ion-select>
-              </ion-item>
+              <div class="tipo-label">Tipo de trabajo</div>
+              <div class="tipo-chips" role="radiogroup" aria-label="Tipo de trabajo">
+                <button
+                  type="button"
+                  *ngFor="let t of tiposTrabajo"
+                  class="tipo-chip"
+                  role="radio"
+                  [class.on]="newJob.job_type === t.k"
+                  [attr.aria-checked]="newJob.job_type === t.k"
+                  (click)="newJob.job_type = t.k"
+                >{{ t.l }}</button>
+              </div>
 
               <!-- CLIENTE -->
               <ion-item class="form-item" fill="outline" shape="round">
@@ -572,14 +566,20 @@ import {
               <!-- EDITAR INFORMACIÓN -->
               <div class="form-card edit-card">
                 <div class="price-label">✏️ Información del trabajo</div>
-                <label class="jf-input">
+                <div class="jf-input">
                   <span>Tipo de trabajo</span>
-                  <select [(ngModel)]="selectedJob.job_type">
-                    <option value="mudanza">Mudanza</option>
-                    <option value="montaje">Montaje</option>
-                    <option value="reforma">Reforma</option>
-                  </select>
-                </label>
+                  <div class="tipo-chips" role="radiogroup" aria-label="Tipo de trabajo">
+                  <button
+                    type="button"
+                    *ngFor="let t of tiposTrabajo"
+                    class="tipo-chip"
+                    role="radio"
+                    [class.on]="selectedJob.job_type === t.k"
+                    [attr.aria-checked]="selectedJob.job_type === t.k"
+                    (click)="selectedJob.job_type = t.k"
+                  >{{ t.l }}</button>
+                </div>
+                </div>
                 <div class="jf-grid2">
                   <label class="jf-input">
                     <span>Cliente</span>
@@ -1530,6 +1530,43 @@ import {
         box-shadow: var(--finance-shadow-soft);
       }
 
+      /* Tipo de trabajo: 3 botones con emoji, iguales (como en Núcleo) */
+      .tipo-label {
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--finance-primary-dark);
+        margin: 0 0 8px 4px;
+      }
+      .tipo-chips {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .tipo-chip {
+        min-height: 50px;
+        padding: 0 6px;
+        border-radius: 14px;
+        border: 1.5px solid var(--t-border);
+        background: var(--t-surface);
+        color: var(--finance-text);
+        font: inherit;
+        font-weight: 700;
+        font-size: 15px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+      }
+      .tipo-chip.on {
+        background: var(--finance-primary);
+        border-color: var(--finance-primary);
+        color: #fff;
+      }
+      .tipo-chip:focus-visible {
+        outline: 2px solid var(--finance-primary);
+        outline-offset: 2px;
+      }
+
       .form-item {
         --background: var(--t-surface);
 
@@ -1991,6 +2028,12 @@ export class AdminTrabajosPage implements OnInit {
   loading = true;
 
   showCreateModal = false;
+
+  tiposTrabajo = [
+    { k: "mudanza", l: "🚚 Mudanza" },
+    { k: "montaje", l: "🪛 Montaje" },
+    { k: "reforma", l: "🧱 Reforma" },
+  ];
 
   newJob: any = {
     job_type: "mudanza",
