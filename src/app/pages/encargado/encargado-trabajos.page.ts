@@ -241,6 +241,9 @@ import {
               <ion-icon name="alert-circle-outline"></ion-icon>
               <div><strong>Trabajo cancelado:</strong> {{ selected.cancel_reason || "sin motivo" }}</div>
             </div>
+            <p class="jf-hint" *ngIf="(selected.status === 'confirmado' || selected.status === 'en_curso') && !blockedByOther(selected)">
+              Cuando terminéis no tienes que mandar nada: la oficina cierra el trabajo.
+            </p>
             <p class="jf-hint" *ngIf="blockedByOther(selected)">
               Este trabajo lo lleva {{ selected.encargado_name }}. Solo él puede terminarlo.
             </p>

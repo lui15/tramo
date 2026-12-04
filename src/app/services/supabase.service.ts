@@ -706,6 +706,33 @@ export class SupabaseService {
     return data;
   }
 
+  /** Cierre directo por la oficina: cierra y aprueba en un solo paso (finalizado). */
+  async closeAndApproveJob(
+    jobId: string,
+    input: {
+      unit: "horas" | "dias";
+      value: number;
+      participants: { employee_id: string; hours_or_days: number; day_rate: number | null }[];
+      total_cost: number;
+      completion_date: string;
+      completion_time: string;
+      note?: string | null;
+    },
+  ) {
+    const { data, error } = await this.supabase.rpc("cerrar_y_aprobar_trabajo", {
+      p_job: jobId,
+      p_unit: input.unit,
+      p_value: input.value,
+      p_participants: input.participants,
+      p_total_cost: input.total_cost,
+      p_completion_date: input.completion_date,
+      p_completion_time: input.completion_time,
+      p_note: input.note ?? null,
+    });
+    if (error) throw new Error(this.friendlyDbError(error.message));
+    return data as { job: any; total_pagado: number };
+  }
+
   /** Datos completos para revisar (solo secretaría y admin). */
   async getJobReview(jobId: string): Promise<JobReview> {
     const { data, error } = await this.supabase.rpc("revision_trabajo", { p_job: jobId });

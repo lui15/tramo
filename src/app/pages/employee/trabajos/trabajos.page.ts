@@ -1429,12 +1429,9 @@ export class EmployeeTrabajosPage implements OnInit {
   myRole = "";
   closing: any = null;
 
-  canClose(job: ConfirmedJob) {
-    return (
-      this.myRole === "encargado" &&
-      (job.status === "confirmado" || job.status === "en_curso") &&
-      (!job.encargadoId || job.encargadoId === this.myId)
-    );
+  /** Desde el 4-12-2026 el encargado ya no cierra trabajos: lo hace la oficina. */
+  canClose(_job: ConfirmedJob) {
+    return false;
   }
 
   openClose(job: ConfirmedJob) {

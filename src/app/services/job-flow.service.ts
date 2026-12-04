@@ -44,7 +44,7 @@ export function isOpen(status: string | null | undefined): boolean {
 export type JobAction = "cerrar" | "aprobar" | "devolver" | "cancelar" | "reactivar";
 
 const ACTION_TARGET: Record<JobAction, JobStatus> = {
-  cerrar: "pendiente_revision",
+  cerrar: "finalizado",
   aprobar: "finalizado",
   devolver: "confirmado",
   cancelar: "cancelado",
@@ -60,7 +60,8 @@ interface Rule {
 }
 
 const RULES: Rule[] = [
-  { action: "cerrar", from: ["confirmado"], roles: ["admin", "secretaria", "encargado"], ownOnly: ["encargado"] },
+  // Desde el 4-12-2026 los trabajos los cierra solo la oficina, en un paso (cerrar_y_aprobar_trabajo).
+  { action: "cerrar", from: ["confirmado"], roles: ["admin", "secretaria"] },
   { action: "aprobar", from: ["pendiente_revision"], roles: ["admin", "secretaria"] },
   { action: "devolver", from: ["pendiente_revision"], roles: ["admin", "secretaria"] },
   { action: "cancelar", from: ["confirmado", "pendiente_revision"], roles: ["admin", "secretaria"] },

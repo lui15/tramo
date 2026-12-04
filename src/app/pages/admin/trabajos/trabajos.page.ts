@@ -666,7 +666,7 @@ import {
                   (click)="closingMode = true"
                 >
                   <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
-                  Trabajo terminado (registrar horas)
+                  Cerrar trabajo (horas, equipo y cobro)
                 </ion-button>
 
                 <ion-button expand="block" fill="clear" class="cancel-btn" (click)="showDetailModal = false">

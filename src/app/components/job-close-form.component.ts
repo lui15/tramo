@@ -23,6 +23,7 @@ interface Row {
   full: boolean;
   hours: number | null;
   locked: boolean; // el propio encargado: siempre participa
+  rate: number | null; // precio por hora/día (solo si no tiene sueldo fijo ni tarifa automática)
 }
 
 // =====================================================================
@@ -133,6 +134,13 @@ interface Row {
                 <input type="number" inputmode="decimal" min="0" [max]="value" step="0.5" [(ngModel)]="r.hours" />
                 {{ unit === "horas" ? "h" : "días" }}
               </span>
+              <span class="jf-tag fixed" *ngIf="staffMode && payOf(r)?.is_fixed">Sueldo fijo</span>
+              <span class="jf-tag auto" *ngIf="staffMode && autoRate(r) !== null">{{ autoRate(r) | number: "1.2-2" }} € · automático</span>
+              <span class="jf-mini" *ngIf="needsRate(r)" [class.missing]="!rateOk(r)">
+                <input type="number" inputmode="decimal" min="0" step="1" [(ngModel)]="r.rate"
+                       [placeholder]="unit === 'horas' ? 'Precio/hora' : 'Precio/día'" />
+                € / {{ unit === "horas" ? "hora" : "día" }}
+              </span>
             </div>
           </div>
         </div>
@@ -154,20 +162,21 @@ interface Row {
       </div>
 
       <label class="jf-input">
-        <span>Nota para la secretaría (opcional)</span>
+        <span>{{ staffMode ? "Nota (opcional)" : "Nota para la secretaría (opcional)" }}</span>
         <textarea maxlength="500" [(ngModel)]="note" placeholder="Ej.: el cliente pidió desmontar un armario más"></textarea>
       </label>
 
       <div class="jf-banner info">
         <ion-icon name="information-circle-outline"></ion-icon>
-        <div>El trabajo quedará <strong>En revisión</strong>. La secretaría comprobará los datos y lo aprobará.</div>
+        <div *ngIf="staffMode">El trabajo quedará <strong>Finalizado</strong>: se calcula lo que gana cada uno y se le avisa. No se puede deshacer.</div>
+        <div *ngIf="!staffMode">El trabajo quedará <strong>En revisión</strong>. La secretaría comprobará los datos y lo aprobará.</div>
       </div>
 
       <div class="jf-actions">
         <button type="button" class="jf-btn primary" (click)="submit()" [disabled]="busy || !!problem">
           <ion-spinner *ngIf="busy" name="crescent"></ion-spinner>
           <ion-icon *ngIf="!busy" name="send-outline"></ion-icon>
-          Enviar a revisión
+          {{ staffMode ? "Cerrar y aprobar" : "Enviar a revisión" }}
         </button>
         <p class="jf-hint" *ngIf="problem">{{ problem }}</p>
         <button type="button" class="jf-btn ghost" (click)="cancel.emit()" [disabled]="busy">Cancelar</button>
@@ -192,6 +201,9 @@ export class JobCloseFormComponent implements OnInit {
   meId = "";
   team: TeamMember[] = [];
   rows: Row[] = [];
+  /** Sueldo de cada persona en la fecha del trabajo (solo oficina, de revision_trabajo). */
+  pay = new Map<string, { is_fixed: boolean; auto_rate: number | null }>();
+  payUnit: "horas" | "dias" = "horas";
 
   unit: "horas" | "dias" = "horas";
   value: number | null = null;
@@ -257,6 +269,13 @@ export class JobCloseFormComponent implements OnInit {
       const [user, team] = await Promise.all([this.supabase.getCurrentUser(), this.supabase.listTeam()]);
       this.meId = user?.id ?? "";
       this.team = team;
+      if (this.staffMode) {
+        const rev = await this.supabase.getJobReview(this.jobId).catch(() => null);
+        this.payUnit = rev?.job?.duration_unit === "dias" ? "dias" : "horas";
+        for (const p of [...(rev?.team ?? []), ...(rev?.participants ?? [])]) {
+          this.pay.set(p.employee_id, { is_fixed: !!p.is_fixed, auto_rate: p.auto_rate == null ? null : Number(p.auto_rate) });
+        }
+      }
 
       if (!this.staffMode && this.meId) {
         const me = team.find((m) => m.id === this.meId);
@@ -267,6 +286,7 @@ export class JobCloseFormComponent implements OnInit {
           full: true,
           hours: null,
           locked: true,
+          rate: null,
         });
       }
 
@@ -286,6 +306,7 @@ export class JobCloseFormComponent implements OnInit {
             full,
             hours: full ? null : Number(p.hours_or_days),
             locked: false,
+            rate: null,
           });
         }
       }
@@ -323,13 +344,32 @@ export class JobCloseFormComponent implements OnInit {
       if (!this.rows[i].locked) this.rows.splice(i, 1);
       return;
     }
-    this.rows.push({ employee_id: m.id, full_name: m.full_name, role: m.role, full: true, hours: null, locked: false });
+    this.rows.push({ employee_id: m.id, full_name: m.full_name, role: m.role, full: true, hours: null, locked: false, rate: null });
   }
 
   onFull(r: Row) {
     if (!r.full && (r.hours == null || r.hours <= 0)) {
       r.hours = this.value ? Math.max(0.5, Math.round((this.value / 2) * 2) / 2) : null;
     }
+  }
+
+  payOf(r: Row) {
+    return this.pay.get(r.employee_id) ?? null;
+  }
+
+  /** Tarifa automática (solo vale si la unidad es la misma con la que se calculó). */
+  autoRate(r: Row): number | null {
+    const p = this.payOf(r);
+    return p && !p.is_fixed && p.auto_rate !== null && this.unit === this.payUnit ? p.auto_rate : null;
+  }
+
+  needsRate(r: Row) {
+    return this.staffMode && !this.payOf(r)?.is_fixed && this.autoRate(r) === null;
+  }
+
+  rateOk(r: Row) {
+    const v = Number(r.rate);
+    return r.rate !== null && (r.rate as any) !== "" && Number.isFinite(v) && v > 0;
   }
 
   rowValid(r: Row) {
@@ -371,6 +411,8 @@ export class JobCloseFormComponent implements OnInit {
     if (this.priceMissing) return "Indica cuánto se cobró al cliente.";
     if (!this.rows.length) return "Elige al menos a una persona.";
     if (this.rows.some((r) => !this.rowValid(r))) return `Las ${this.unit === "horas" ? "horas" : "días"} de cada persona deben ser mayores que 0 y no superar ${v}.`;
+    const sinPrecio = this.rows.find((r) => this.needsRate(r) && !this.rateOk(r));
+    if (sinPrecio) return `Falta el precio por ${this.unit === "horas" ? "hora" : "día"} de ${sinPrecio.full_name}.`;
     if (!this.date) return "Indica la fecha de fin.";
     if (!this.time) return "Indica la hora de fin.";
     return "";
@@ -380,6 +422,24 @@ export class JobCloseFormComponent implements OnInit {
     if (this.problem || this.busy) return;
     this.busy = true;
     try {
+      if (this.staffMode) {
+        const res = await this.supabase.closeAndApproveJob(this.jobId, {
+          unit: this.unit,
+          value: Number(this.value),
+          participants: this.rows.map((r) => ({
+            employee_id: r.employee_id,
+            hours_or_days: r.full ? Number(this.value) : Number(r.hours),
+            day_rate: this.needsRate(r) ? Number(r.rate) : null,
+          })),
+          total_cost: Math.round(Number(this.price) * 100) / 100,
+          completion_date: this.date,
+          completion_time: this.time,
+          note: this.note.trim() || null,
+        });
+        await this.toast(`Trabajo cerrado y aprobado. Pagado: ${Number(res?.total_pagado ?? 0).toFixed(2)} €. Ya se ha avisado a todos.`, "success");
+        this.saved.emit();
+        return;
+      }
       await this.supabase.closeJob(this.jobId, {
         unit: this.unit,
         value: Number(this.value),

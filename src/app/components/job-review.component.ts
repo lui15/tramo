@@ -181,7 +181,7 @@ interface ReviewRow extends ReviewPerson {
           Aprobar y pagar
         </button>
         <p class="jf-hint" *ngIf="problem">{{ problem }}</p>
-        <button type="button" class="jf-btn danger-ghost" (click)="giveBack()" [disabled]="busy">
+        <button type="button" class="jf-btn danger-ghost" *ngIf="false" (click)="giveBack()" [disabled]="busy">
           <ion-icon name="arrow-undo-outline"></ion-icon>
           Devolver al encargado
         </button>
