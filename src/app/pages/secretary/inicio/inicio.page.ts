@@ -66,6 +66,14 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
       <div class="t-page">
         <app-web-push-card></app-web-push-card>
         <div class="bento">
+        <a class="jf-alert" *ngIf="taskCount" routerLink="/secretaria/tareas">
+          <ion-icon name="checkmark-done-outline"></ion-icon>
+          <span>
+            <strong>{{ taskCount }} {{ taskCount === 1 ? "tarea pendiente" : "tareas pendientes" }}</strong>
+            Te las ha mandado Luis. Tócalo para verlas.
+          </span>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </a>
         <a class="jf-alert" *ngIf="reviewCount" routerLink="/secretaria/trabajos">
           <ion-icon name="hourglass-outline"></ion-icon>
           <span>
@@ -206,6 +214,7 @@ const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "
 export class SecretaryInicioPage {
   loading = true;
   reviewCount = 0;
+  taskCount = 0;
   team: TeamMember[] = [];
   upcoming: any[] = [];
   recent: AppNotification[] = [];
@@ -249,7 +258,8 @@ export class SecretaryInicioPage {
   async load() {
     try {
       const today = new Date().toISOString().slice(0, 10);
-      const [team, jobsRes, recent, reviewRes] = await Promise.all([
+      const { data: me } = await this.supabase.supabase.auth.getUser();
+      const [team, jobsRes, recent, reviewRes, taskRes] = await Promise.all([
         this.supabase.listTeam().catch(() => []),
         this.supabase.supabase
           .from("jobs")
@@ -263,8 +273,14 @@ export class SecretaryInicioPage {
           .from("jobs")
           .select("id", { count: "exact", head: true })
           .eq("status", "pendiente_revision"),
+        this.supabase.supabase
+          .from("tareas")
+          .select("id", { count: "exact", head: true })
+          .eq("asignada_a", me.user?.id ?? "")
+          .in("estado", ["pendiente", "en_curso"]),
       ]);
       this.reviewCount = reviewRes.count ?? 0;
+      this.taskCount = taskRes.count ?? 0;
 
       this.team = team;
       this.upcoming = jobsRes.data ?? [];

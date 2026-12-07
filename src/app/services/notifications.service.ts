@@ -62,6 +62,14 @@ export class NotificationsService {
 
     await this.refreshCount();
     this.subscribeRealtime(user.id);
+
+    // El admin (Luis) recibe avisos en Núcleo, no por push de Tramo.
+    const profile = await this.supabase.getMyProfile().catch(() => null);
+    if (profile?.role === "admin") {
+      await this.unregisterPush();
+      return;
+    }
+
     await this.registerPush();
   }
 
@@ -148,7 +156,27 @@ export class NotificationsService {
   // PUSH (solo app nativa)
   // ---------------------------------------------------
 
+  private async unregisterPush() {
+    if (!Capacitor.isNativePlatform()) {
+      await this.webPush.unsubscribe();
+      return;
+    }
+
+    try {
+      await PushNotifications.unregister();
+      await PushNotifications.removeAllListeners();
+      this.listenersReady = false;
+    } catch {
+      // Sin push activo.
+    }
+  }
+
   private async registerPush() {
+    const profile = await this.supabase.getMyProfile().catch(() => null);
+    if (profile?.role === "admin") {
+      return;
+    }
+
     if (!Capacitor.isNativePlatform()) {
       // App web: service worker y, si ya se dio permiso, renovar la suscripción.
       // El permiso se pide desde un botón (Ajustes o el aviso de Inicio).

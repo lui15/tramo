@@ -236,6 +236,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import("./pages/admin/vehiculos/vehiculos.page").then((m) => m.VehiculosPage),
       },
+      {
+        path: "tareas",
+        loadComponent: () =>
+          import("./pages/tareas/tareas.page").then((m) => m.TareasPage),
+      },
       // Mi dinero de la secretaría (siempre sueldo fijo)
       {
         path: "mi-dinero",
@@ -272,6 +277,11 @@ export const routes: Routes = [
     component: RoleLayoutComponent,
 
     children: [
+      {
+        path: "tareas",
+        loadComponent: () =>
+          import("./pages/tareas/tareas.page").then((m) => m.TareasPage),
+      },
       // =================================================
       // EMPLOYEE / INICIO
       // =================================================

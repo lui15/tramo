@@ -61,6 +61,8 @@ export class WebPushService {
    * al pulsar un botón (Apple no deja pedirlo solo).
    */
   async enable(): Promise<WebPushState> {
+    const profile = await this.supabase.getMyProfile().catch(() => null);
+    if (profile?.role === "admin") return this.state();
     if (this.state() !== "prompt" && this.state() !== "granted") return this.state();
 
     const permission = await Notification.requestPermission();
@@ -74,6 +76,18 @@ export class WebPushService {
   async refresh(): Promise<void> {
     if (this.state() === "granted") {
       await this.subscribe().catch(() => undefined);
+    }
+  }
+
+  /** Elimina la suscripción Web Push si existe (por ejemplo, para admin). */
+  async unsubscribe(): Promise<void> {
+    if (Capacitor.isNativePlatform() || !("serviceWorker" in navigator)) return;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration("/");
+      const sub = await reg?.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe();
+    } catch {
+      // Ignorar si no hay suscripción o el navegador bloquea el acceso
     }
   }
 

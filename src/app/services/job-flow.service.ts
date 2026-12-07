@@ -60,7 +60,7 @@ interface Rule {
 }
 
 const RULES: Rule[] = [
-  { action: "cerrar", from: ["confirmado"], roles: ["admin", "secretaria", "encargado"], ownOnly: ["encargado"] },
+  { action: "cerrar", from: ["confirmado"], roles: ["admin", "secretaria"] },
   { action: "aprobar", from: ["pendiente_revision"], roles: ["admin", "secretaria"] },
   { action: "devolver", from: ["pendiente_revision"], roles: ["admin", "secretaria"] },
   { action: "cancelar", from: ["confirmado", "pendiente_revision"], roles: ["admin", "secretaria"] },

@@ -54,6 +54,8 @@ const TYPE_META: Record<string, { emoji: string; tone: string; label: string }> 
   salary_raise: { emoji: "🚀", tone: "green", label: "Subida de sueldo" },
   job_reminder: { emoji: "⏰", tone: "orange", label: "Recordatorio" },
   job_reminder_staff: { emoji: "📞", tone: "orange", label: "Confirmar con el cliente" },
+  task_assigned: { emoji: "📌", tone: "purple", label: "Nueva tarea" },
+  task_done: { emoji: "✅", tone: "green", label: "Tarea hecha" },
 };
 
 const EMOJI_LEAD = /^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u;
