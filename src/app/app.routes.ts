@@ -304,6 +304,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import("./pages/encargado/encargado-trabajos.page").then((m) => m.EncargadoTrabajosPage),
       },
+      // Calendario del encargado (rediseño Jostin)
+      {
+        path: "calendario",
+        canMatch: [encargadoMatch],
+        loadComponent: () =>
+          import("./pages/encargado/encargado-calendario.page").then((m) => m.EncargadoCalendarioPage),
+      },
       {
         path: "finanzas",
         canMatch: [myMoneyMatch],
