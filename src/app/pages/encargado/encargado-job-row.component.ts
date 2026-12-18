@@ -30,7 +30,7 @@ import {
   imports: [CommonModule],
   template: `
     <!-- HOY -->
-    <article class="j-today" *ngIf="variant === 'hoy'" (click)="open.emit(job)">
+    <article class="j-today" [class.is-visit]="job.job_type === 'visita'" *ngIf="variant === 'hoy'" (click)="open.emit(job)">
       <div class="j-today-main">
         <div class="j-today-date">
           <span>{{ weekdayShort(dateKey) }} · HOY</span>
@@ -68,7 +68,7 @@ import {
     </article>
 
     <!-- FILA -->
-    <button type="button" class="j-row" *ngIf="variant === 'row'" [class.is-today]="isToday" (click)="open.emit(job)">
+    <button type="button" class="j-row" *ngIf="variant === 'row'" [class.is-today]="isToday" [class.is-visit]="job.job_type === 'visita'" (click)="open.emit(job)">
       <span class="j-row-date">
         <small [class.today]="isToday">{{ dayLabel(dateKey) }}<ng-container *ngIf="isToday"> · HOY</ng-container></small>
         <strong>{{ time || "—" }}</strong>
@@ -204,6 +204,14 @@ import {
       }
       .j-row.is-today {
         border: 1.5px solid var(--j-orange);
+      }
+      .j-today.is-visit,
+      .j-row.is-visit {
+        border: 1.5px solid #38bdf8;
+      }
+      .j-today.is-visit .j-today-date span,
+      .j-row.is-visit .j-row-date small {
+        color: #38bdf8;
       }
       .j-row-date {
         flex: none;

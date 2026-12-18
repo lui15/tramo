@@ -274,6 +274,10 @@ import {
                   <ion-select-option value="montaje">
                     Montaje
                   </ion-select-option>
+
+                  <ion-select-option value="visita">
+                    Visita
+                  </ion-select-option>
                 </ion-select>
               </ion-item>
 
@@ -329,7 +333,7 @@ import {
                 fill="outline"
                 shape="round"
                 *ngIf="
-                  newJob.job_type === 'reforma' || newJob.job_type === 'montaje'
+                  newJob.job_type === 'reforma' || newJob.job_type === 'montaje' || newJob.job_type === 'visita'
                 "
               >
                 <ion-input
@@ -578,6 +582,7 @@ import {
                     <option value="mudanza">Mudanza</option>
                     <option value="montaje">Montaje</option>
                     <option value="reforma">Reforma</option>
+                    <option value="visita">Visita</option>
                   </select>
                 </label>
                 <div class="jf-grid2">
@@ -2252,6 +2257,7 @@ export class AdminTrabajosPage implements OnInit {
   detailsPlaceholder(type: string): string {
     if (type === "mudanza") return "Qué hay que mover: muebles, cajas, electrodomésticos, pisos, ascensor…";
     if (type === "montaje") return "Qué hay que montar: muebles, cocina, armarios, medidas…";
+    if (type === "visita") return "Qué hay que ver en la visita: estancias, medidas, estado, fotos…";
     return "Qué hay que hacer en la obra: estancias, materiales, plazos…";
   }
 
@@ -2321,13 +2327,17 @@ export class AdminTrabajosPage implements OnInit {
 
     if (
       (this.newJob.job_type === "reforma" ||
-        this.newJob.job_type === "montaje") &&
+        this.newJob.job_type === "montaje" ||
+        this.newJob.job_type === "visita") &&
       !this.newJob.work_point
     ) {
       return "Falta el punto de trabajo";
     }
 
-    const priceError = this.priceError(this.newJob.price_type, this.newJob.price_amount);
+    const priceError =
+      this.newJob.job_type === "visita"
+        ? null
+        : this.priceError(this.newJob.price_type, this.newJob.price_amount);
     if (priceError) {
       return priceError;
     }

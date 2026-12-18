@@ -87,13 +87,13 @@ import {
 
               <!-- Direcciones -->
               <div class="j-box" *ngIf="pickup || dropoff">
-                <div class="j-addr pickup" *ngIf="pickup">○ Recogida · {{ pickup }}</div>
+                <div class="j-addr pickup" *ngIf="pickup">○ {{ job.job_type === 'visita' ? "Dirección de la visita" : "Recogida" }} · {{ pickup }}</div>
                 <div class="j-addr dropoff" *ngIf="dropoff">● Entrega · {{ dropoff }}</div>
               </div>
 
               <!-- Qué se lleva y detalles: una sola caja -->
               <div class="j-box" *ngIf="job.details">
-                <strong class="j-box-title">📦 Qué se lleva y detalles</strong>
+                <strong class="j-box-title">{{ job.job_type === 'visita' ? "👁️ Qué hay que ver" : "📦 Qué se lleva y detalles" }}</strong>
                 <p class="j-details">{{ job.details }}</p>
               </div>
 
@@ -131,7 +131,7 @@ import {
               </div>
 
               <button type="button" class="j-close-btn" *ngIf="canClose" (click)="closing = true">
-                {{ job.return_reason ? "Corregir y reenviar" : "Trabajo terminado" }}
+                {{ job.return_reason ? "Corregir y reenviar" : job.job_type === 'visita' ? "Visita hecha" : "Trabajo terminado" }}
               </button>
               <p class="j-hint" *ngIf="blockedByOther">
                 Este trabajo lo lleva {{ job.encargado_name }}. Solo él puede terminarlo.
@@ -143,7 +143,7 @@ import {
             </ng-container>
 
             <div *ngIf="closing">
-              <h3 class="j-closing-title">Trabajo terminado</h3>
+              <h3 class="j-closing-title">{{ job.job_type === 'visita' ? "Visita hecha" : "Trabajo terminado" }}</h3>
               <app-job-close-form [job]="job" (saved)="afterClose()" (cancel)="closing = false"></app-job-close-form>
             </div>
           </div>
