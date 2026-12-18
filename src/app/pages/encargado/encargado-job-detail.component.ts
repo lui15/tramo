@@ -58,6 +58,7 @@ import {
               </div>
               <strong class="j-detail-price" *ngIf="price !== null">{{ eurShort(price) }}</strong>
             </div>
+            <div class="j-closed-stamp" *ngIf="job.status === 'finalizado'">✅ CERRADO</div>
 
             <ng-container *ngIf="!closing">
               <!-- Botones grandes encima de las fotos, mitad y mitad -->
@@ -219,6 +220,18 @@ import {
         font-weight: 900;
         color: #f97316;
         white-space: nowrap;
+      }
+      .j-closed-stamp {
+        display: inline-block;
+        margin-top: 14px;
+        border: 3px solid #ef4444;
+        color: #ef4444;
+        border-radius: 10px;
+        padding: 6px 16px;
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        transform: rotate(-4deg);
       }
       .j-big-actions {
         display: grid;
