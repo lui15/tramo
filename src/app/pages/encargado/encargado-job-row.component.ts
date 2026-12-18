@@ -46,16 +46,15 @@ import {
         <strong class="j-price" *ngIf="price !== null">{{ eurShort(price) }}</strong>
       </div>
       <div class="j-actions">
-        <a
+        <button
+          type="button"
           class="j-btn j-btn-route"
           [class.disabled]="!routeAddress"
-          [href]="routeAddress ? wazeUrl(routeAddress) : null"
-          target="_blank"
-          rel="noopener"
-          (click)="$event.stopPropagation()"
+          [disabled]="!routeAddress"
+          (click)="$event.stopPropagation(); showRoutes = !showRoutes"
         >
           <span aria-hidden="true">△</span> Cómo llegar
-        </a>
+        </button>
         <a
           class="j-btn j-btn-call"
           [class.disabled]="!tel"
@@ -63,6 +62,16 @@ import {
           (click)="$event.stopPropagation()"
         >
           <span aria-hidden="true">📞</span> Llamar
+        </a>
+      </div>
+      <div class="j-routes" *ngIf="showRoutes" (click)="$event.stopPropagation()">
+        <a class="j-route-opt pickup" *ngIf="pickup" [href]="wazeUrl(pickup)" target="_blank" rel="noopener">
+          <strong>○ {{ job.job_type === 'mudanza' ? 'Ruta de recogida' : job.job_type === 'visita' ? 'Dirección de la visita' : 'Dirección del trabajo' }}</strong>
+          <small>{{ pickup }}</small>
+        </a>
+        <a class="j-route-opt dropoff" *ngIf="dropoff" [href]="wazeUrl(dropoff)" target="_blank" rel="noopener">
+          <strong>● Ruta de entrega</strong>
+          <small>{{ dropoff }}</small>
         </a>
       </div>
     </article>
@@ -177,7 +186,11 @@ import {
         white-space: nowrap;
       }
       .j-btn-route {
-        background: #2a2a2a;
+        background: linear-gradient(120deg, #38bdf8, #2563eb);
+        border: 0;
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
       }
       .j-btn-call {
         background: #15803d;
@@ -186,6 +199,24 @@ import {
         opacity: 0.4;
         pointer-events: none;
       }
+      .j-routes {
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .j-route-opt {
+        display: block;
+        border-radius: 14px;
+        padding: 12px 14px;
+        text-decoration: none;
+        color: #fff;
+        background: #1c1c1c;
+        border: 1.5px solid #333;
+      }
+      .j-route-opt.pickup { border-color: #22c55e; }
+      .j-route-opt.dropoff { border-color: #f97316; }
+      .j-route-opt strong { display: block; font-size: 15px; font-weight: 900; }
+      .j-route-opt small { display: block; margin-top: 2px; font-size: 13px; color: #a3a3a3; }
       .j-row {
         width: 100%;
         display: flex;
@@ -269,6 +300,7 @@ export class EncargadoJobRowComponent {
   readonly dayLabel = dayLabel;
   readonly weekdayShort = weekdayShort;
   readonly wazeUrl = wazeUrl;
+  showRoutes = false;
 
   get dateKey(): string {
     return dateKeyOf(this.job);
