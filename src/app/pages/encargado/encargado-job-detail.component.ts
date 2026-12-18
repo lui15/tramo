@@ -76,6 +76,9 @@ import {
                 </a>
               </div>
               <p class="j-big-hint">Cómo llegar abre Waze · Llamar llama directo</p>
+              <button type="button" class="j-copy-link" (click)="copyLink()">
+                <span aria-hidden="true">🔗</span> {{ copied ? "¡Enlace copiado!" : "Copiar enlace" }}
+              </button>
 
               <!-- Fotos reales del cliente -->
               <div class="j-photos" *ngIf="job.is_mine">
@@ -255,6 +258,19 @@ import {
         font-size: 13px;
         color: #a3a3a3;
       }
+      .j-copy-link {
+        width: 100%;
+        margin-top: 12px;
+        padding: 13px;
+        border: 1px solid #333;
+        border-radius: 13px;
+        background: #171717;
+        color: #f97316;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+      }
       .j-photos {
         margin-top: 16px;
       }
@@ -373,6 +389,8 @@ export class EncargadoJobDetailComponent {
   @Output() saved = new EventEmitter<void>();
 
   closing = false;
+  copied = false;
+  private copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly eur = eur;
   readonly eurShort = eurShort;
@@ -448,8 +466,41 @@ export class EncargadoJobDetailComponent {
     );
   }
 
+  /** Link directo a esta ficha, el que se manda en los avisos. */
+  get directLink(): string {
+    return this.job ? `https://tramo-app.netlify.app/employee/trabajo/${this.job.id}` : "";
+  }
+
+  async copyLink() {
+    const link = this.directLink;
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      // Safari antiguo / sin permiso de portapapeles: copia clásica.
+      const ta = document.createElement("textarea");
+      ta.value = link;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        /* si tampoco se puede, no se marca como copiado */
+        document.body.removeChild(ta);
+        return;
+      }
+      document.body.removeChild(ta);
+    }
+    this.copied = true;
+    if (this.copiedTimer) clearTimeout(this.copiedTimer);
+    this.copiedTimer = setTimeout(() => (this.copied = false), 2000);
+  }
+
   close() {
     this.closing = false;
+    this.copied = false;
     this.closed.emit();
   }
 
