@@ -13,6 +13,7 @@ export const JOB_TYPE_LABEL: Record<string, string> = {
   mudanza: "Mudanza",
   montaje: "Montaje",
   reforma: "Reforma",
+  visita: "Visita",
 };
 
 export const MODE_LABEL: Record<string, string> = {
@@ -122,9 +123,16 @@ export function typeIcon(t: string): string {
       return "🔨";
     case "montaje":
       return "🛋️";
+    case "visita":
+      return "👁️";
     default:
       return "📦";
   }
+}
+
+/** Una visita para ver un trabajo y cotizar, no un trabajo cerrado. */
+export function isVisit(j: { job_type: string }): boolean {
+  return j.job_type === "visita";
 }
 
 /** Precio que consta del trabajo (cobrado si ya está, si no el pactado). */

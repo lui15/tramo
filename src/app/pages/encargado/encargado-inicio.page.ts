@@ -9,7 +9,7 @@ import { EncargadoJob, Profile, SupabaseService } from "../../services/supabase.
 import { EncargadoJobDetailComponent } from "./encargado-job-detail.component";
 import { EncargadoJobRowComponent } from "./encargado-job-row.component";
 import { ENCARGADO_STYLES } from "./encargado.styles";
-import { MonthCursor, dateKeyOf, groupOf, sortByDateTime, todayKey } from "./encargado.shared";
+import { MonthCursor, dateKeyOf, groupOf, isVisit, sortByDateTime, todayKey } from "./encargado.shared";
 
 // =====================================================================
 // INICIO DEL ENCARGADO (rediseño Jostin)
@@ -75,6 +75,22 @@ import { MonthCursor, dateKeyOf, groupOf, sortByDateTime, todayKey } from "./enc
             (open)="selected = $event"
           ></app-encargado-job-row>
           <div class="j-empty" *ngIf="todayJobs.length === 0 && !error">Hoy no tienes trabajos.</div>
+        </ng-container>
+
+        <!-- VISITAS -->
+        <div class="j-section-head">
+          <h2>👁️ Visitas</h2>
+          <a class="j-more" routerLink="/employee/calendario">Calendario →</a>
+        </div>
+        <div class="j-skeleton" *ngIf="loading"></div>
+        <ng-container *ngIf="!loading">
+          <app-encargado-job-row
+            *ngFor="let j of visits"
+            [job]="j"
+            [variant]="isTodayVisit(j) ? 'hoy' : 'row'"
+            (open)="selected = $event"
+          ></app-encargado-job-row>
+          <div class="j-empty" *ngIf="visits.length === 0 && !error">No hay visitas agendadas este mes.</div>
         </ng-container>
 
         <!-- TRABAJOS POR HACER -->
@@ -160,7 +176,7 @@ export class EncargadoInicioPage {
   get todayJobs(): EncargadoJob[] {
     const today = todayKey();
     return sortByDateTime(
-      this.jobs.filter((j) => groupOf(j.status) === "confirmados" && dateKeyOf(j) === today),
+      this.jobs.filter((j) => !isVisit(j) && groupOf(j.status) === "confirmados" && dateKeyOf(j) === today),
     );
   }
 
@@ -168,15 +184,27 @@ export class EncargadoInicioPage {
   get upcoming(): EncargadoJob[] {
     const today = todayKey();
     return sortByDateTime(
-      this.jobs.filter((j) => groupOf(j.status) === "confirmados" && dateKeyOf(j) > today),
+      this.jobs.filter((j) => !isVisit(j) && groupOf(j.status) === "confirmados" && dateKeyOf(j) > today),
     );
   }
 
   /** Hechos del mes (sin cancelados), lo más reciente arriba. */
   get done(): EncargadoJob[] {
     return sortByDateTime(
-      this.jobs.filter((j) => groupOf(j.status) === "terminados" && j.status !== "cancelado"),
+      this.jobs.filter((j) => !isVisit(j) && groupOf(j.status) === "terminados" && j.status !== "cancelado"),
     ).reverse();
+  }
+
+  /** Visitas abiertas de hoy en adelante, por fecha y hora. */
+  get visits(): EncargadoJob[] {
+    const today = todayKey();
+    return sortByDateTime(
+      this.jobs.filter((j) => isVisit(j) && groupOf(j.status) === "confirmados" && dateKeyOf(j) >= today),
+    );
+  }
+
+  isTodayVisit(j: EncargadoJob): boolean {
+    return dateKeyOf(j) === todayKey();
   }
 
   get visibleUpcoming(): EncargadoJob[] {
