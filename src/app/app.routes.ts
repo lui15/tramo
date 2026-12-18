@@ -311,6 +311,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import("./pages/encargado/encargado-calendario.page").then((m) => m.EncargadoCalendarioPage),
       },
+      // Enlace directo a la ficha de un trabajo (avisos a Jostin):
+      // /employee/trabajo/<id> abre ese trabajo, no el inicio.
+      {
+        path: "trabajo/:id",
+        canMatch: [encargadoMatch],
+        loadComponent: () =>
+          import("./pages/encargado/encargado-trabajo.page").then((m) => m.EncargadoTrabajoPage),
+      },
       {
         path: "finanzas",
         canMatch: [myMoneyMatch],
